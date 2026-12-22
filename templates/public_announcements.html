@@ -1,0 +1,21 @@
+{% extends "layout.html" %}
+{% block title %}BIFROST — {{ t('pub.ann.title') }}{% endblock %}
+{% block content %}
+<div class="container narrow-form">
+    <p class="section-eyebrow">Verified public information</p>
+    <h1 class="dashboard-title">{{ t('pub.ann.title') }}</h1>
+    <p class="section-text">{{ t('pub.ann.intro') }}</p>
+
+    {% if announcements %}
+        {% for announcement in announcements %}
+        <section class="panel">
+            <h2 class="panel-title">{{ announcement.title }}</h2>
+            <p class="panel-note">{{ announcement.body }}</p>
+            <p class="panel-note">{{ announcement.created_at }}Z</p>
+        </section>
+        {% endfor %}
+    {% else %}
+    <div class="panel"><p class="panel-note">{{ t('pub.ann.none') }}</p></div>
+    {% endif %}
+</div>
+{% endblock %}

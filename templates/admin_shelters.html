@@ -1,0 +1,159 @@
+{% extends "layout.html" %}
+{% block title %}BIFROST — Shelter Administration{% endblock %}
+{% block content %}
+<div class="container">
+    <p class="section-eyebrow">Administration</p>
+    <h1 class="dashboard-title">Shelters, statuses &amp; approvals</h1>
+    <p class="section-text">
+        Add shelters, mark one temporarily closed or reactivate it (a short
+        reason is recorded), and request permanent deactivation or deletion -
+        both of which need a second administrator's approval. Full record
+        editing happens in the shelter register dashboard.
+    </p>
+
+    <section class="panel">
+        <h2 class="panel-title">Add a shelter</h2>
+        <form class="shelter-form" method="post"
+              action="{{ url_for('admin_create_shelter') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <div class="form-field form-field-span">
+                <label for="name">Shelter name</label>
+                <input type="text" id="name" name="name" required maxlength="200" />
+            </div>
+            <div class="form-field form-field-span">
+                <label for="address">Address</label>
+                <input type="text" id="address" name="address" required maxlength="300" />
+            </div>
+            <div class="form-field form-field-half">
+                <label for="total_capacity">Total capacity</label>
+                <input type="number" id="total_capacity" name="total_capacity" required min="1" step="1" />
+            </div>
+            <div class="form-field form-field-half">
+                <label for="available_spaces">Available spaces</label>
+                <input type="number" id="available_spaces" name="available_spaces" required min="0" step="1" />
+            </div>
+            <div class="form-field form-field-half">
+                <label for="latitude">Latitude (optional)</label>
+                <input type="number" id="latitude" name="latitude" step="any" min="-90" max="90" />
+            </div>
+            <div class="form-field form-field-half">
+                <label for="longitude">Longitude (optional)</label>
+                <input type="number" id="longitude" name="longitude" step="any" min="-180" max="180" />
+            </div>
+            <div class="form-field form-field-span">
+                <label for="facilities">Facilities (comma-separated)</label>
+                <input type="text" id="facilities" name="facilities" maxlength="300"
+                       placeholder="Water, Food, Medical Aid, Blankets" />
+            </div>
+            <div class="form-field form-field-span">
+                <label for="accessibility">Accessibility notes</label>
+                <input type="text" id="accessibility" name="accessibility" maxlength="300"
+                       placeholder="Wheelchair accessible, step-free entrance" />
+            </div>
+            <div class="form-field form-field-span">
+                <label for="contact_public">Public contact (shown to visitors)</label>
+                <input type="text" id="contact_public" name="contact_public" maxlength="200"
+                       placeholder="Public info line only - never private staff contacts" />
+            </div>
+            <div class="form-field form-field-span acc-grid">
+                <label class="filter-check"><input type="checkbox" name="acc_wheelchair" value="1" /> Wheelchair access</label>
+                <label class="filter-check"><input type="checkbox" name="acc_toilet" value="1" /> Accessible toilets</label>
+                <label class="filter-check"><input type="checkbox" name="acc_medical" value="1" /> Medical assistance</label>
+                <label class="filter-check"><input type="checkbox" name="acc_family" value="1" /> Family-friendly</label>
+                <label class="filter-check"><input type="checkbox" name="acc_water" value="1" /> Drinking water</label>
+                <label class="filter-check"><input type="checkbox" name="acc_assistance" value="1" /> Special assistance</label>
+            </div>
+            <div class="form-field form-field-span">
+                <label for="add_reason">Reason for adding (audited)</label>
+                <input type="text" id="add_reason" name="reason" maxlength="300" />
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Add shelter</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="panel">
+        <h2 class="panel-title">Registered shelters</h2>
+        <div class="table-scroll">
+            <table class="shelter-table">
+                <thead>
+                    <tr><th>Shelter</th><th>Capacity</th><th>Available</th>
+                        <th>Status</th><th>Status change (with reason)</th>
+                        <th>High-impact</th></tr>
+                </thead>
+                <tbody>
+                {% for shelter in shelters %}
+                <tr>
+                    <td class="cell-name">{{ shelter.name }}</td>
+                    <td class="cell-number">{{ shelter.total_capacity }}</td>
+                    <td class="cell-number">{{ shelter.available_spaces }}</td>
+                    <td class="cell-number">
+                        {% if shelter.status == 'active' %}
+                        <span class="badge badge-open">ACTIVE</span>
+                        {% elif shelter.status == 'temporarily_closed' %}
+                        <span class="badge badge-closed">CLOSED</span>
+                        {% else %}
+                        <span class="badge badge-full">INACTIVE</span>
+                        {% endif %}
+                    </td>
+                    <td class="cell-actions">
+                        <form class="inline-form status-form" method="post"
+                              action="{{ url_for('admin_set_shelter_status', shelter_id=shelter.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                            {% if shelter.status == 'active' %}
+                            <input type="hidden" name="status" value="temporarily_closed" />
+                            <button type="submit" class="btn btn-outline btn-small">Mark temporarily closed</button>
+                            {% else %}
+                            <input type="hidden" name="status" value="active" />
+                            <button type="submit" class="btn btn-outline btn-small">Reactivate</button>
+                            {% endif %}
+                            <input class="filter-search-sm" type="text" name="reason"
+                                   placeholder="Reason (required)" maxlength="300" required />
+                        </form>
+                    </td>
+                    <td class="cell-actions">
+                        {% if shelter.status != 'inactive' %}
+                        <form class="inline-form" method="post"
+                              action="{{ url_for('admin_request_deactivation', shelter_id=shelter.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                            <input class="filter-search-sm" type="text" name="reason"
+                                   placeholder="Reason (required)" maxlength="300" required />
+                            <button type="submit" class="btn btn-danger btn-small">Request deactivation</button>
+                        </form>
+                        {% endif %}
+                        <a class="btn btn-ghost btn-small"
+                           href="{{ url_for('delete_shelter_route', shelter_id=shelter.id) }}">Delete…</a>
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2 class="panel-title">Manager assignments</h2>
+        {% if assignments %}
+        <div class="table-scroll">
+            <table class="shelter-table">
+                <thead><tr><th>Manager</th><th>Shelter</th></tr></thead>
+                <tbody>
+                {% for assignment in assignments %}
+                <tr>
+                    <td class="cell-name">{{ assignment.username }}</td>
+                    <td class="cell-address">{{ assignment.shelter_name }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="panel-note">No manager assignments yet. Assign managers on the user accounts page.</p>
+        {% endif %}
+        <div class="form-actions">
+            <a class="btn btn-outline btn-small" href="{{ url_for('admin_approvals') }}">Review approval requests</a>
+        </div>
+    </section>
+</div>
+{% endblock %}

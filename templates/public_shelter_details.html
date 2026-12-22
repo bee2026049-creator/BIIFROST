@@ -1,0 +1,97 @@
+{% extends "layout.html" %}
+{% block title %}BIFROST — {{ shelter.name }}{% endblock %}
+{% block content %}
+<div class="container narrow-form">
+    <p class="section-eyebrow">Public shelter information</p>
+    <h1 class="dashboard-title">{{ shelter.name }}</h1>
+
+    {% if shelter.stale %}
+    <p class="flash flash-error">{{ t('pub.details.stale') }}</p>
+    {% endif %}
+
+    <section class="panel">
+        <p class="panel-note"><strong>{{ t('pub.details.id') }}:</strong> {{ shelter.id }}</p>
+        <p class="panel-note"><strong>{{ t('pub.details.address') }}:</strong> {{ shelter.address }}</p>
+        {% if shelter.contact_public %}
+        <p class="panel-note"><strong>{{ t('pub.details.contact') }}:</strong> {{ shelter.contact_public }}</p>
+        {% endif %}
+        {% if shelter.latitude is not none and shelter.longitude is not none %}
+        <p class="panel-note"><strong>{{ t('pub.details.coordinates') }}:</strong>
+            {{ shelter.latitude }}, {{ shelter.longitude }}</p>
+        {% endif %}
+        <p class="panel-note">
+            <strong>{{ t('pub.details.availability') }}:</strong>
+            {{ shelter.total_capacity - shelter.available_spaces }} {{ t('pub.details.occupancy') }} ·
+            {{ shelter.available_spaces }} / {{ shelter.total_capacity }} —
+            {% if shelter.availability == 'full' %}
+                <span class="badge badge-full">{{ t('pub.badge.full') }}</span>
+            {% elif shelter.availability == 'limited' %}
+                <span class="badge badge-limited">{{ t('pub.badge.limited') }}</span>
+            {% elif shelter.availability == 'unknown' %}
+                <span class="badge badge-unknown">{{ t('pub.badge.unknown') }}</span>
+            {% elif shelter.availability == 'closed' %}
+                <span class="badge badge-closed">{{ t('pub.badge.closed') }}</span>
+            {% else %}
+                <span class="badge badge-open">{{ t('pub.badge.open') }}</span>
+            {% endif %}
+        </p>
+        <p class="panel-note"><strong>{{ t('pub.details.facilities') }}:</strong>
+            {{ shelter.facilities or "Not listed" }}</p>
+        <p class="panel-note"><strong>{{ t('pub.details.accessibility') }}:</strong>
+            {{ shelter.accessibility or "Not listed" }}</p>
+        <ul class="acc-list">
+            <li>{{ '✓' if shelter.acc_wheelchair else '—' }} Wheelchair access</li>
+            <li>{{ '✓' if shelter.acc_toilet else '—' }} Accessible toilets</li>
+            <li>{{ '✓' if shelter.acc_medical else '—' }} Medical assistance availability</li>
+            <li>{{ '✓' if shelter.acc_family else '—' }} Family-friendly facilities</li>
+            <li>{{ '✓' if shelter.acc_water else '—' }} Drinking water</li>
+            <li>{{ '✓' if shelter.acc_assistance else '—' }} Special assistance availability</li>
+        </ul>
+        <p class="panel-note"><strong>{{ t('pub.details.updated') }}:</strong>
+            {{ (shelter.last_updated ~ 'Z') if shelter.last_updated else 'Not recorded' }}</p>
+    </section>
+
+    <section class="panel">
+        <h2 class="panel-title">{{ t('pub.details.resources') }}</h2>
+        {% if resources %}
+        <div class="table-scroll">
+            <table class="shelter-table">
+                <thead><tr><th>Resource</th><th>{{ t('pub.details.availability') }}</th></tr></thead>
+                <tbody>
+                {% for resource in resources %}
+                <tr>
+                    <td class="cell-name">{{ resource.label }}</td>
+                    <td class="cell-number">
+                        {% if resource.status == 'sufficient' %}
+                            <span class="badge badge-open">{{ t('pub.details.sufficient') }}</span>
+                        {% elif resource.status == 'low' %}
+                            <span class="badge badge-limited">{{ t('pub.details.low') }}</span>
+                        {% elif resource.status == 'critical' %}
+                            <span class="badge badge-full">{{ t('pub.details.critical') }}</span>
+                        {% elif resource.status == 'unavailable' %}
+                            <span class="badge badge-full">{{ t('pub.details.unavailable') }}</span>
+                        {% else %}
+                            <span class="badge badge-unknown">{{ t('pub.badge.unknown') }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        <p class="panel-note">General availability only. Detailed stock figures are
+        visible to authorized shelter staff.</p>
+        {% else %}
+        <p class="panel-note">No resource information has been published for this shelter yet.</p>
+        {% endif %}
+    </section>
+
+    <section class="panel">
+        <h2 class="panel-title">Actions</h2>
+        <div class="form-actions">
+            <a class="btn btn-outline btn-small" href="{{ url_for('public_shelters') }}">{{ t('nav.find') }}</a>
+            <a class="btn btn-primary btn-small" href="{{ url_for('public_report_shortage') }}">{{ t('nav.report') }}</a>
+        </div>
+    </section>
+</div>
+{% endblock %}

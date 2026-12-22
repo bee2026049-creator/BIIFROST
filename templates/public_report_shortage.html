@@ -1,0 +1,73 @@
+{% extends "layout.html" %}
+{% block title %}BIFROST — {{ t('pub.report.title') }}{% endblock %}
+{% block content %}
+<div class="container narrow-form">
+    <p class="section-eyebrow">Public report</p>
+    <h1 class="dashboard-title">{{ t('pub.report.title') }}</h1>
+    <p class="section-text">{{ t('pub.report.intro') }}</p>
+
+    <section class="panel">
+        <!-- enctype lets the optional photo upload travel with the form -->
+        <form class="shelter-form" method="post" enctype="multipart/form-data"
+              action="{{ url_for('public_report_shortage') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            {# Honeypot: real visitors never see or fill this field #}
+            <div class="visually-hidden" aria-hidden="true">
+                <label for="website">Website</label>
+                <input type="text" id="website" name="website" tabindex="-1"
+                       autocomplete="off" />
+            </div>
+
+            <div class="form-field form-field-span">
+                <label for="shelter_id">{{ t('pub.report.shelter') }}</label>
+                <select id="shelter_id" name="shelter_id" required>
+                    {% for shelter in shelters %}
+                    <option value="{{ shelter.id }}">{{ shelter.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-field form-field-span">
+                <label for="category">{{ t('pub.report.category') }}</label>
+                <select id="category" name="category" required>
+                    {% for category in resource_categories %}
+                        {% if not category.restricted %}
+                        <option value="{{ category.key }}">{{ category.label }}</option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-field form-field-span">
+                <label for="urgency">{{ t('pub.report.urgency') }}</label>
+                <select id="urgency" name="urgency" required>
+                    <option value="low">Low</option>
+                    <option value="medium">Medium</option>
+                    <option value="critical">Critical</option>
+                </select>
+            </div>
+            <div class="form-field form-field-half">
+                <label for="reporter_name">{{ t('pub.report.name') }}</label>
+                <input type="text" id="reporter_name" name="reporter_name" maxlength="120" />
+            </div>
+            <div class="form-field form-field-half">
+                <label for="reporter_contact">{{ t('pub.report.contact') }}</label>
+                <input type="text" id="reporter_contact" name="reporter_contact"
+                       maxlength="200" placeholder="Phone or email" />
+            </div>
+            <div class="form-field form-field-span">
+                <label for="description">{{ t('pub.report.description') }}</label>
+                <textarea id="description" name="description" rows="5" required
+                          minlength="10" maxlength="2000"></textarea>
+            </div>
+            <div class="form-field form-field-span">
+                <label for="photo">{{ t('pub.report.photo') }} (PNG/JPG/WEBP, max 2 MB)</label>
+                <input type="file" id="photo" name="photo"
+                       accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp" />
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">{{ t('pub.report.submit') }}</button>
+                <a class="btn btn-ghost" href="{{ url_for('public_shelters') }}">{{ t('pub.report.cancel') }}</a>
+            </div>
+        </form>
+    </section>
+</div>
+{% endblock %}

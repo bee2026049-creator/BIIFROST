@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<!--
+  BIFROST - Delete Confirmation Template
+  ======================================
+  Deleting is destructive, so it happens in TWO steps:
+    1. This page (GET) describes exactly which shelter would be removed
+       and asks "Yes / Cancel".
+    2. Only the "Yes, delete" button submits the form (POST) to the same
+       route, and only then is the row removed from the database.
+  The Cancel link simply returns to the dashboard, deleting nothing.
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BIFROST — Confirm Deletion</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+
+<body>
+    <header class="navbar">
+        <nav class="nav-inner" aria-label="Delete confirmation navigation">
+            <a class="brand" href="/">
+                <span class="brand-dot"></span>
+                BIFROST
+            </a>
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+                <li><a href="/dashboard">Dashboard</a></li>
+            </ul>
+            <a class="btn btn-outline btn-small" href="/dashboard">Back to dashboard</a>
+        </nav>
+    </header>
+
+    <main class="dashboard-main">
+        <div class="container narrow-form">
+
+            <p class="section-eyebrow">Shelter management module</p>
+            <h1 class="dashboard-title">Delete this shelter?</h1>
+
+            <section class="panel panel-warning">
+                <h2 class="panel-title">{{ shelter.name }}</h2>
+                <p class="panel-note">
+                    Address: {{ shelter.address }}<br />
+                    Total capacity: {{ shelter.total_capacity }} spaces<br />
+                    Available spaces: {{ shelter.available_spaces }}
+                </p>
+                <p class="panel-note confirm-text">
+                    This action permanently removes this shelter from the
+                    demonstration database and cannot be undone by the app.
+                    For accountability it requires a reason and approval by a
+                    second administrator before anything is deleted.
+                </p>
+
+                <form class="confirm-form"
+                      action="{{ url_for('delete_shelter_route', shelter_id=shelter.id) }}"
+                      method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                    <div class="form-field form-field-span">
+                        <label for="delete_reason">Reason for deletion (required, audited)</label>
+                        <input type="text" id="delete_reason" name="reason"
+                               required minlength="5" maxlength="300" />
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-danger">Yes, delete this shelter</button>
+                        <a class="btn btn-ghost" href="/dashboard">Cancel</a>
+                    </div>
+                </form>
+            </section>
+
+            <p class="dashboard-back"><a class="btn btn-ghost btn-small" href="/">Back to the BIFROST homepage</a></p>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <p>&copy; <span id="year">2026</span> BIFROST. All rights reserved.</p>
+            <p class="footer-tag">Demonstration project — fictional shelter data.</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,67 @@
+{% extends "layout.html" %}
+{% block title %}BIFROST — {{ t('pub.directory.title') }}{% endblock %}
+{% block content %}
+<div class="container">
+    <p class="section-eyebrow">Public shelter directory</p>
+    <h1 class="dashboard-title">{{ t('pub.directory.title') }}</h1>
+    <p class="section-text">{{ t('pub.directory.intro') }}</p>
+
+    <form class="panel filter-bar" method="get" action="{{ url_for('public_shelters') }}">
+        <div class="filter-row">
+            <input class="filter-search" type="search" name="q" value="{{ query }}"
+                   placeholder="{{ t('pub.search.placeholder') }}" aria-label="Search shelters" />
+            <select class="filter-select" name="availability" aria-label="Filter by availability">
+                <option value="">{{ t('pub.filter.any_avail') }}</option>
+                <option value="available" {{ 'selected' if availability == 'available' }}>{{ t('pub.filter.available') }}</option>
+                <option value="limited" {{ 'selected' if availability == 'limited' }}>{{ t('pub.filter.limited') }}</option>
+                <option value="full" {{ 'selected' if availability == 'full' }}>{{ t('pub.filter.full') }}</option>
+                <option value="unknown" {{ 'selected' if availability == 'unknown' }}>{{ t('pub.filter.unknown') }}</option>
+            </select>
+            <select class="filter-select" name="facility" aria-label="Filter by facility">
+                <option value="">{{ t('pub.filter.any_facility') }}</option>
+                {% for facility in facility_filters %}
+                <option value="{{ facility }}" {{ 'selected' if facility == selected_facility }}>{{ facility }}</option>
+                {% endfor %}
+            </select>
+            <label class="filter-check"><input type="checkbox" name="accessible" value="1"
+                   {{ 'checked' if accessible_only }} /> {{ t('pub.filter.accessible') }}</label>
+            <button type="submit" class="btn btn-primary btn-small">{{ t('pub.filter.apply') }}</button>
+            <a class="btn btn-ghost btn-small" href="{{ url_for('public_shelters') }}">{{ t('pub.filter.reset') }}</a>
+        </div>
+    </form>
+
+    {% if shelters %}
+    <div class="shelter-list">
+        {% for shelter in shelters %}
+        <article class="panel shelter-list-item">
+            <div class="shelter-list-head">
+                <h2 class="panel-title"><a class="text-link" href="{{ url_for('public_shelter_details', shelter_id=shelter.id) }}">{{ shelter.name }}</a></h2>
+                {% if shelter.availability == 'full' %}
+                    <span class="badge badge-full">{{ t('pub.badge.full') }}</span>
+                {% elif shelter.availability == 'limited' %}
+                    <span class="badge badge-limited">{{ t('pub.badge.limited') }}</span>
+                {% elif shelter.availability == 'unknown' %}
+                    <span class="badge badge-unknown">{{ t('pub.badge.unknown') }}</span>
+                {% elif shelter.availability == 'closed' %}
+                    <span class="badge badge-closed">{{ t('pub.badge.closed') }}</span>
+                {% else %}
+                    <span class="badge badge-open">{{ t('pub.badge.open') }}</span>
+                {% endif %}
+            </div>
+            <p class="panel-note">{{ shelter.address }}</p>
+            <p class="panel-note">
+                {{ shelter.available_spaces }} / {{ shelter.total_capacity }}
+                {% if shelter.last_updated %} · {{ t('pub.details.updated') }}: {{ shelter.last_updated }}Z{% endif %}
+            </p>
+            <p class="panel-note">
+                <a class="btn btn-outline btn-small" href="{{ url_for('public_shelter_details', shelter_id=shelter.id) }}">{{ t('nav.find') }}</a>
+                <a class="btn btn-ghost btn-small" href="{{ url_for('public_report_shortage') }}">{{ t('nav.report') }}</a>
+            </p>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="panel"><p class="panel-note">No shelters match your search. Try resetting the filters.</p></div>
+    {% endif %}
+</div>
+{% endblock %}

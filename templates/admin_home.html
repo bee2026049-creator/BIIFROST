@@ -1,0 +1,50 @@
+{% extends "layout.html" %}
+{% block title %}BIFROST — Admin Portal{% endblock %}
+{% block content %}
+<div class="container">
+    <p class="section-eyebrow">Administration</p>
+    <h1 class="dashboard-title">System administrator portal</h1>
+    <p class="section-text">
+        Overview of shelters, staff accounts, reports and requests. All data is
+        fictional demonstration data; every significant action is written to
+        the audit log for auditors.
+    </p>
+
+    <section class="stats-grid">
+        <div class="stat-card stat-cyan"><p class="stat-value">{{ shelters|length }}</p>
+            <p class="stat-label">Registered shelters</p></div>
+        <div class="stat-card stat-blue"><p class="stat-value">{{ users|length }}</p>
+            <p class="stat-label">Staff accounts</p></div>
+        <div class="stat-card stat-green"><p class="stat-value">{{ reports|length }}</p>
+            <p class="stat-label">Shortage reports</p></div>
+        <div class="stat-card stat-red"><p class="stat-value">{{ resource_requests|length }}</p>
+            <p class="stat-label">Resource requests</p></div>
+        <div class="stat-card stat-limited"><p class="stat-value">{{ pending_approvals|length }}</p>
+            <p class="stat-label">Pending approvals</p></div>
+    </section>
+
+    <section class="panel">
+        <h2 class="panel-title">Administer</h2>
+        <div class="form-actions">
+            <a class="btn btn-primary" href="{{ url_for('dashboard') }}">Shelter register dashboard</a>
+            <a class="btn btn-outline" href="{{ url_for('admin_shelters') }}">Shelters &amp; statuses</a>
+            <a class="btn btn-outline" href="{{ url_for('admin_users') }}">User accounts</a>
+            <a class="btn btn-outline" href="{{ url_for('admin_announcements') }}">Announcements</a>
+            <a class="btn btn-outline" href="{{ url_for('admin_approvals') }}">Approvals</a>
+            <a class="btn btn-ghost" href="{{ url_for('analytics_home') }}">Analytics</a>
+            <a class="btn btn-ghost" href="{{ url_for('auditor_home') }}">Records view</a>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2 class="panel-title">Recent activity</h2>
+        <p class="panel-note">
+            Reports received: {{ reports|length }} · resource requests:
+            {{ resource_requests|length }} · announcements:
+            {{ announcements|length }} · pending approvals:
+            {{ pending_approvals|length }}. Detailed, append-only trails live
+            in the auditor portal.
+        </p>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,162 @@
+{% extends "layout.html" %}
+{% block title %}BIFROST — Auditor Portal{% endblock %}
+{% block content %}
+<div class="container">
+    <p class="section-eyebrow">Accountability</p>
+    <h1 class="dashboard-title">Auditor portal (read-only)</h1>
+    <p class="panel-note">
+        Append-only audit trail and operational records. Auditors cannot
+        modify shelter information, inventory, reports or audit entries, and
+        nothing in this portal can erase history. Filters narrow the trail by
+        user, shelter text, action and date range.
+    </p>
+
+    <section class="panel">
+        <h2 class="panel-title">Filter the audit log</h2>
+        <form class="filter-row" method="get" action="{{ url_for('auditor_home') }}">
+            <input class="filter-search filter-search-sm" type="text" name="user"
+                   value="{{ filters.user }}" placeholder="Username contains…" aria-label="Filter by user" />
+            <input class="filter-search filter-search-sm" type="text" name="shelter"
+                   value="{{ filters.shelter }}" placeholder="Shelter text contains…" aria-label="Filter by shelter" />
+            <input class="filter-search filter-search-sm" type="text" name="action"
+                   value="{{ filters.action }}" placeholder="Action contains…" aria-label="Filter by action" />
+            <label class="filter-check">From
+                <input class="filter-select-sm" type="date" name="from" value="{{ filters.from }}" /></label>
+            <label class="filter-check">To
+                <input class="filter-select-sm" type="date" name="to" value="{{ filters.to }}" /></label>
+            <button type="submit" class="btn btn-primary btn-small">Apply</button>
+            <a class="btn btn-ghost btn-small" href="{{ url_for('auditor_home') }}">Reset</a>
+        </form>
+    </section>
+
+    <section class="panel">
+        <h2 class="panel-title">Audit log (most recent first)</h2>
+        {% if audit_entries %}
+        <div class="table-scroll">
+            <table class="shelter-table">
+                <thead>
+                    <tr><th>When (UTC)</th><th>User</th><th>Role</th><th>Action</th>
+                        <th>Previous</th><th>New</th><th>Reason</th><th>Details</th></tr>
+                </thead>
+                <tbody>
+                {% for entry in audit_entries %}
+                <tr>
+                    <td class="cell-address">{{ entry.created_at }}</td>
+                    <td class="cell-name">{{ entry.username or 'public' }}</td>
+                    <td class="cell-number">{{ entry.role or '—' }}</td>
+                    <td class="cell-name">{{ entry.action }}</td>
+                    <td class="cell-number">{{ entry.previous_value or '—' }}</td>
+                    <td class="cell-number">{{ entry.new_value or '—' }}</td>
+                    <td class="cell-address">{{ entry.reason or '—' }}</td>
+                    <td class="cell-address">{{ entry.details }}{% if entry.reference %} · {{ entry.reference }}{% endif %}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="panel-note">No audit entries match the current filters.</p>
+        {% endif %}
+    </section>
+
+    <section class="panel">
+        <h2 class="panel-title">Approval records</h2>
+        {% if approvals %}
+        <div class="table-scroll">
+            <table class="shelter-table">
+                <thead><tr><th>ID</th><th>Summary</th><th>Reason</th><th>Requested by</th><th>Status</th><th>Decided by</th></tr></thead>
+                <tbody>
+                {% for approval in approvals %}
+                <tr>
+                    <td class="cell-number">{{ approval.id }}</td>
+                    <td class="cell-name">{{ approval.summary }}</td>
+                    <td class="cell-address">{{ approval.reason }}</td>
+                    <td class="cell-address">{{ approval.requested_by_name }}</td>
+                    <td class="cell-number">{{ approval.status }}</td>
+                    <td class="cell-address">{{ approval.decided_by_name or '—' }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="panel-note">No approval requests recorded.</p>
+        {% endif %}
+    </section>
+
+    <section class="panel">
+        <h2 class="panel-title">Inventory history (never overwritten)</h2>
+        {% if history %}
+        <div class="table-scroll">
+            <table class="shelter-table">
+                <thead><tr><th>When (UTC)</th><th>Shelter</th><th>Resource</th><th>Old</th><th>New</th><th>By</th></tr></thead>
+                <tbody>
+                {% for entry in history %}
+                <tr>
+                    <td class="cell-address">{{ entry.created_at }}</td>
+                    <td class="cell-name">{{ entry.shelter_name }}</td>
+                    <td class="cell-address">{{ category_labels.get(entry.category, {}).get('label', entry.category) }}</td>
+                    <td class="cell-number">{{ entry.old_quantity if entry.old_quantity is not none else '—' }}</td>
+                    <td class="cell-number">{{ entry.new_quantity }}</td>
+                    <td class="cell-address">{{ entry.changed_by or 'seed' }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="panel-note">No inventory history recorded yet.</p>
+        {% endif %}
+    </section>
+
+    <section class="panel">
+        <h2 class="panel-title">Shortage reports record</h2>
+        {% if reports %}
+        <div class="table-scroll">
+            <table class="shelter-table">
+                <thead><tr><th>ID</th><th>Shelter</th><th>Severity</th><th>Status</th><th>Escalated</th><th>Created</th></tr></thead>
+                <tbody>
+                {% for report in reports %}
+                <tr>
+                    <td class="cell-number">{{ report.id }}</td>
+                    <td class="cell-name">{{ report.shelter_name }}</td>
+                    <td class="cell-number">{{ report.severity }}</td>
+                    <td class="cell-number">{{ report.status }}</td>
+                    <td class="cell-number">{{ 'yes' if report.escalated else 'no' }}</td>
+                    <td class="cell-address">{{ report.created_at }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="panel-note">No reports recorded.</p>
+        {% endif %}
+    </section>
+
+    <section class="panel">
+        <h2 class="panel-title">Resource requests record</h2>
+        {% if resource_requests %}
+        <div class="table-scroll">
+            <table class="shelter-table">
+                <thead><tr><th>Shelter</th><th>Item</th><th>Qty</th><th>Requested by</th><th>Status</th><th>Created</th></tr></thead>
+                <tbody>
+                {% for req in resource_requests %}
+                <tr>
+                    <td class="cell-name">{{ req.shelter_name }}</td>
+                    <td class="cell-address">{{ req.item }}</td>
+                    <td class="cell-number">{{ req.quantity }}</td>
+                    <td class="cell-address">{{ req.username }}</td>
+                    <td class="cell-number">{{ req.status }}</td>
+                    <td class="cell-address">{{ req.created_at }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="panel-note">No resource requests recorded.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

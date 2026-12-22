@@ -1,0 +1,18 @@
+{% extends "layout.html" %}
+{% block title %}BIFROST — Access Denied{% endblock %}
+{% block content %}
+<div class="container narrow-form">
+    <p class="section-eyebrow">Shelter management module</p>
+    <h1 class="dashboard-title">Access denied</h1>
+    <section class="panel">
+        <p class="panel-note">
+            Your account does not have permission to open that page. If you
+            believe you should have access, contact a system administrator.
+        </p>
+        <div class="form-actions">
+            <a class="btn btn-primary" href="{{ url_for('portal_home') }}">Go to my portal</a>
+            <a class="btn btn-ghost" href="/">Back to the homepage</a>
+        </div>
+    </section>
+</div>
+{% endblock %}

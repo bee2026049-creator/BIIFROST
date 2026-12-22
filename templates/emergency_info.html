@@ -1,0 +1,43 @@
+{% extends "layout.html" %}
+{% block title %}BIFROST — {{ t('pub.emergency.title') }}{% endblock %}
+{% block content %}
+<div class="container narrow-form">
+    <p class="section-eyebrow">Public information</p>
+    <h1 class="dashboard-title">{{ t('pub.emergency.title') }}</h1>
+    <p class="section-text">{{ t('pub.emergency.intro') }}</p>
+
+    <section class="panel">
+        <h2 class="panel-title">Before an emergency</h2>
+        <ul class="plain-list">
+            <li>Know the shelters nearest to your home and the routes to them.</li>
+            <li>Keep identification documents, medicines and drinking water ready.</li>
+            <li>Agree on a family meeting point and contact method.</li>
+        </ul>
+    </section>
+
+    <section class="panel">
+        <h2 class="panel-title">During an evacuation</h2>
+        <ul class="plain-list">
+            <li>Follow instructions from official announcements only.</li>
+            <li>Check shelter availability on this site before travelling.</li>
+            <li>Help neighbours who may need assistance moving.</li>
+        </ul>
+    </section>
+
+    <section class="panel">
+        <h2 class="panel-title">Accessibility notes</h2>
+        <ul class="plain-list">
+            <li>Shelter pages list wheelchair access, accessible toilets,
+                medical assistance availability, family-friendly facilities,
+                drinking water and special-assistance availability.</li>
+            <li>This site is designed to work on small screens and slow
+                connections, with large text and high-contrast colours.</li>
+        </ul>
+        <p class="panel-note note-warning">
+            All content on this demonstration site is fictional. It is not a
+            substitute for official emergency guidance, and this system does
+            not contact emergency services automatically.
+        </p>
+    </section>
+</div>
+{% endblock %}
