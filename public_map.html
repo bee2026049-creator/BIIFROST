@@ -1,0 +1,283 @@
+{% extends "layout.html" %}
+{% block title %}BIFROST — Shelter Map{% endblock %}
+{% block extra_head %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+{% endblock %}
+{% block content %}
+<div class="container container-wide">
+    <p class="section-eyebrow">Public shelter locator</p>
+    <h1 class="dashboard-title">{{ t('pub.directory.title') }}</h1>
+    <p class="section-text">
+        Every active shelter with known coordinates appears below. Click a
+        marker for details, then use the directions box to plan a route
+        from a starting point you type yourself (no location sharing
+        required). Map data &copy; OpenStreetMap contributors; routing and
+        geocoding use public services that may occasionally be unavailable -
+        the page tells you when they are.
+    </p>
+
+    <div class="panel filter-bar map-controls">
+        <div class="filter-row">
+            <input id="map-search" class="filter-search" type="search"
+                   placeholder="{{ t('pub.search.placeholder') }}" aria-label="Search on map" />
+            <label class="filter-check"><input type="checkbox" class="map-state" value="available" checked /> {{ t('pub.filter.available') }}</label>
+            <label class="filter-check"><input type="checkbox" class="map-state" value="limited" checked /> {{ t('pub.filter.limited') }}</label>
+            <label class="filter-check"><input type="checkbox" class="map-state" value="full" checked /> {{ t('pub.filter.full') }}</label>
+            <label class="filter-check"><input type="checkbox" class="map-state" value="unknown" checked /> {{ t('pub.filter.unknown') }}</label>
+            <label class="filter-check"><input type="checkbox" class="map-state" value="accessible" checked /> {{ t('pub.filter.accessible') }}</label>
+            <select id="map-facility" class="filter-select" aria-label="Filter by facility">
+                <option value="">{{ t('pub.filter.any_facility') }}</option>
+                {% for facility in facility_filters %}
+                <option value="{{ facility }}">{{ facility }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <div class="map-layout">
+        <div id="shelter-map" class="map-canvas" role="application"
+             aria-label="Interactive shelter map"></div>
+        <aside id="shelter-panel" class="map-panel panel" aria-label="Selected shelter details">
+            <p class="panel-note">Select a marker on the map to see shelter details here.</p>
+        </aside>
+    </div>
+
+    <p class="panel-note map-legend">
+        <span class="legend-dot legend-available"></span> {{ t('pub.filter.available') }}
+        <span class="legend-dot legend-limited"></span> {{ t('pub.filter.limited') }}
+        <span class="legend-dot legend-full"></span> {{ t('pub.filter.full') }}
+        <span class="legend-dot legend-unknown"></span> {{ t('pub.filter.unknown') }}
+    </p>
+</div>
+{% endblock %}
+{% block extra_scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+/* BIFROST shelter map behaviours: markers, filters, detail panel and a
+   directions box that accepts a manually typed starting point and a
+   driving/walking mode. Geocoding uses the public Nominatim service;
+   when it cannot be reached the visitor is told clearly and sent to the
+   OpenStreetMap directions page instead of invented results. */
+(function () {
+    var markersData = {{ markers | tojson }};
+
+    var stateColors = {
+        available: "#34d399", limited: "#fbbf24",
+        full: "#f87171", unknown: "#9fb0c9", closed: "#64748b"
+    };
+
+    var map = L.map("shelter-map").setView([52.955, -1.145], 13);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+    }).addTo(map);
+
+    var selectedShelter = null;
+
+    var markers = [];
+    markersData.forEach(function (shelter) {
+        var color = stateColors[shelter.state] || stateColors.unknown;
+        var marker = L.circleMarker(
+            [shelter.latitude, shelter.longitude],
+            { radius: 11, color: color, fillColor: color,
+              fillOpacity: 0.45, weight: 2 });
+        marker.shelter = shelter;
+        marker.on("click", function () { showPanel(shelter); });
+        marker.addTo(map);
+        markers.push(marker);
+    });
+
+    var panel = document.getElementById("shelter-panel");
+
+    function esc(value) {
+        return String(value == null ? "" : value)
+            .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function buildDirectionsBox(shelter) {
+        var box = document.createElement("div");
+        box.className = "directions-box";
+
+        box.innerHTML =
+            '<label for="dir-origin">Starting point (type it yourself)</label>' +
+            '<input id="dir-origin" type="text" placeholder="e.g. Fiction Lane, Sampletown" />' +
+            '<label for="dir-mode">Travel mode</label>' +
+            '<select id="dir-mode">' +
+            '  <option value="car">Driving</option>' +
+            '  <option value="foot">Walking</option>' +
+            '</select>' +
+            '<button type="button" class="btn btn-primary btn-small">Get directions</button>' +
+            '<p class="dir-status panel-note"></p>';
+        box.querySelector("button").addEventListener("click", function () {
+            getDirections(shelter, box);
+        });
+        return box;
+    }
+
+    function getDirections(shelter, box) {
+        var status = box.querySelector(".dir-status");
+        var originText = box.querySelector("#dir-origin").value.trim();
+        var mode = box.querySelector("#dir-mode").value;
+        status.textContent = "Looking up the starting point…";
+
+        if (!originText) {
+            status.textContent =
+                "Type a starting point first, or share your location with the button below.";
+            return;
+        }
+
+        // Public Nominatim geocoder (respecting its public usage policy).
+        fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&q="
+              + encodeURIComponent(originText))
+            .then(function (response) {
+                if (!response.ok) { throw new Error("geocoder unavailable"); }
+                return response.json();
+            })
+            .then(function (results) {
+                if (!results.length) {
+                    status.textContent =
+                        "Could not find that starting point. Try a simpler name, or open the route editor below.";
+                    status.appendChild(fallbackLink(shelter, mode));
+                    return;
+                }
+                var from = results[0].lat + "," + results[0].lon;
+                status.textContent = "Opening directions…";
+                status.appendChild(routeLink(shelter, mode, from));
+            })
+            .catch(function () {
+                status.textContent =
+                    "The location-lookup service is unavailable right now. You can still open the route editor and enter your start there.";
+                status.appendChild(fallbackLink(shelter, mode));
+            });
+    }
+
+    function routeLink(shelter, mode, from) {
+        var link = document.createElement("a");
+        link.className = "btn btn-outline btn-small";
+        link.textContent = "Open driving/walking directions";
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.href = osmDirectionsUrl(shelter, mode, from);
+        return link;
+    }
+
+    function fallbackLink(shelter, mode) {
+        var link = document.createElement("a");
+        link.className = "btn btn-ghost btn-small";
+        link.textContent = "Open route editor";
+        link.target = "_blank";
+        link.rel = "noopener";
+        var osmBase = "https://www.openstreetmap.org";
+        link.href = osmBase + "/directions?engine=fossgis_osrm_"
+            + (mode === "foot" ? "foot" : "car") + "&route=;"
+            + encodeURIComponent(shelter.latitude + "," + shelter.longitude);
+        return link;
+    }
+
+    function osmDirectionsUrl(shelter, mode, from) {
+        var to = shelter.latitude + "," + shelter.longitude;
+        var engine = mode === "foot" ? "fossgis_osrm_foot" : "fossgis_osrm_car";
+        return "https://www.openstreetmap.org/directions?engine=" + engine +
+            "&route=" + encodeURIComponent(from + ";" + to);
+    }
+
+    function geoLink(shelter, mode) {
+        var link = document.createElement("a");
+        link.className = "btn btn-ghost btn-small";
+        link.textContent = "Use my current location instead";
+        link.href = "#";
+        link.addEventListener("click", function (event) {
+            event.preventDefault();
+            if (!navigator.geolocation) {
+                statusOf(link).textContent =
+                    "This browser cannot share a location; type a starting point instead.";
+                return;
+            }
+            navigator.geolocation.getCurrentPosition(function (position) {
+                var from = position.coords.latitude + "," + position.coords.longitude;
+                window.open(osmDirectionsUrl(shelter, mode, from), "_blank");
+            }, function () {
+                statusOf(link).textContent =
+                    "Location permission was not given; type a starting point instead.";
+            });
+        });
+        return link;
+    }
+
+    function statusOf(element) {
+        var box = element.closest(".directions-box");
+        return box ? box.querySelector(".dir-status") : document.createElement("p");
+    }
+
+    function showPanel(shelter) {
+        selectedShelter = shelter;
+        var label = { available: "Available", limited: "Limited capacity",
+                      full: "FULL", unknown: "Unknown / outdated",
+                      closed: "Temporarily closed" }[shelter.state];
+        var badgeClass = { available: "badge-open", limited: "badge-limited",
+                           full: "badge-full", unknown: "badge-unknown",
+                           closed: "badge-closed" }[shelter.state];
+
+        panel.innerHTML =
+            '<h2 class="panel-title">' + esc(shelter.name) + '</h2>' +
+            '<p class="panel-note">' + esc(shelter.address) + '</p>' +
+            '<p class="panel-note">' + esc(shelter.available) + ' of ' +
+            esc(shelter.capacity) + ' spaces free — ' +
+            '<span class="badge ' + badgeClass + '">' + esc(label.toUpperCase()) + '</span></p>' +
+            '<p class="panel-note">Facilities: ' + esc(shelter.facilities || "Not listed") + '</p>' +
+            '<p class="panel-note">Accessibility: ' + esc(shelter.accessibility || "Not listed") + '</p>' +
+            '<p class="panel-note">Contact: ' + esc(shelter.contact || "Not published") + '</p>' +
+            '<p class="panel-note">Last updated: ' +
+            esc(shelter.last_updated ? shelter.last_updated + "Z" : "Never") + '</p>';
+
+        var actions = document.createElement("p");
+        actions.className = "panel-note";
+        var details = document.createElement("a");
+        details.className = "btn btn-outline btn-small";
+        details.textContent = "View details";
+        details.href = "/shelter/" + shelter.id;
+        actions.appendChild(details);
+        panel.appendChild(actions);
+
+        var directions = buildDirectionsBox(shelter);
+        panel.appendChild(directions);
+        var geo = geoLink(shelter, "car");
+        directions.appendChild(geo);
+    }
+
+    function applyFilters() {
+        var search = document.getElementById("map-search").value.toLowerCase();
+        var wantedStates = {};
+        var accessibleOnly = false;
+        document.querySelectorAll(".map-state").forEach(function (box) {
+            if (box.value === "accessible") {
+                accessibleOnly = box.checked;
+            } else if (box.checked) {
+                wantedStates[box.value] = true;
+            }
+        });
+        var facility = document.getElementById("map-facility").value.toLowerCase();
+
+        markers.forEach(function (marker) {
+            var shelter = marker.shelter;
+            var text = (shelter.name + " " + shelter.address).toLowerCase();
+            var facilityText = (shelter.facilities || "").toLowerCase();
+            var accessibilityText = (shelter.accessibility || "").toLowerCase();
+            var visible =
+                (!search || text.indexOf(search) !== -1) &&
+                wantedStates[shelter.state] &&
+                (!facility || facilityText.indexOf(facility) !== -1) &&
+                (!accessibleOnly || accessibilityText.length > 0);
+            if (visible) { marker.addTo(map); } else { map.removeLayer(marker); }
+        });
+    }
+
+    document.getElementById("map-search").addEventListener("input", applyFilters);
+    document.querySelectorAll(".map-state").forEach(function (box) {
+        box.addEventListener("change", applyFilters);
+    });
+    document.getElementById("map-facility").addEventListener("change", applyFilters);
+})();
+</script>
+{% endblock %}

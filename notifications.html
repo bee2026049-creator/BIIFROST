@@ -1,0 +1,61 @@
+{% extends "layout.html" %}
+{% block title %}BIFROST — Notifications{% endblock %}
+{% block content %}
+<div class="container">
+    <p class="section-eyebrow">Notification centre</p>
+    <h1 class="dashboard-title">Notifications</h1>
+    <p class="section-text">
+        In-app alerts relevant to your role. Email/SMS delivery can be added
+        later through approved channels; nothing is sent externally during
+        development.
+    </p>
+
+    <section class="panel">
+        <div class="form-actions">
+            <form class="inline-form" method="post"
+                  action="{{ url_for('notifications_mark_read') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <button type="submit" class="btn btn-primary btn-small">Mark all as read</button>
+            </form>
+        </div>
+
+        {% if notifications %}
+        <div class="table-scroll">
+            <table class="shelter-table">
+                <thead>
+                    <tr><th>When (UTC)</th><th>Category</th><th>Priority</th>
+                        <th>Message</th><th>Status</th></tr>
+                </thead>
+                <tbody>
+                {% for notification in notifications %}
+                <tr>
+                    <td class="cell-address">{{ notification.created_at }}</td>
+                    <td class="cell-name">{{ notification.category }}</td>
+                    <td class="cell-number">
+                        {% if notification.priority == 'urgent' %}
+                            <span class="badge badge-full">URGENT</span>
+                        {% elif notification.priority == 'high' %}
+                            <span class="badge badge-limited">HIGH</span>
+                        {% else %}
+                            <span class="badge badge-unknown">NORMAL</span>
+                        {% endif %}
+                    </td>
+                    <td class="cell-address">{{ notification.message }}</td>
+                    <td class="cell-number">
+                        {% if notification.read %}
+                            <span class="badge badge-open">READ</span>
+                        {% else %}
+                            <span class="badge badge-limited">UNREAD</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="panel-note">No notifications yet.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,191 @@
+{% extends "layout.html" %}
+{% block title %}BIFROST — Manager Portal{% endblock %}
+{% block content %}
+<div class="container">
+    <p class="section-eyebrow">Shelter operations</p>
+    <h1 class="dashboard-title">Shelter manager portal</h1>
+    <p class="section-text">
+        Update occupancy and inventory for your assigned shelters and submit
+        resource requests. Every change is written to the append-only
+        inventory history and audit log, including the previous quantity.
+        Restricted medical stock is updated by administrators only.
+    </p>
+
+    {% if shelters %}
+        {% for shelter in shelters %}
+        <section class="panel">
+            <h2 class="panel-title">{{ shelter.name }}</h2>
+            <p class="panel-note">{{ shelter.address }} · capacity {{ shelter.total_capacity }}
+               · last updated {{ shelter.last_updated or 'never' }}</p>
+
+            <!-- Occupancy update (previous value is audited) -->
+            <form class="shelter-form" method="post"
+                  action="{{ url_for('manager_update_occupancy', shelter_id=shelter.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                <div class="form-field form-field-half">
+                    <label for="available_{{ shelter.id }}">Available spaces (currently {{ shelter.available_spaces }})</label>
+                    <input type="number" id="available_{{ shelter.id }}" name="available_spaces"
+                           required min="0" max="{{ shelter.total_capacity }}" step="1"
+                           value="{{ shelter.available_spaces }}" />
+                </div>
+                <div class="form-field form-field-half">
+                    <label for="occ_reason_{{ shelter.id }}">Reason (audited)</label>
+                    <input type="text" id="occ_reason_{{ shelter.id }}" name="reason" maxlength="300"
+                           placeholder="e.g. evening arrival count" />
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary btn-small">Update occupancy</button>
+                </div>
+            </form>
+
+            <!-- Inventory: full category table with per-row updates -->
+            <h3 class="panel-title">Inventory</h3>
+            <div class="table-scroll">
+                <table class="shelter-table">
+                    <thead>
+                        <tr><th>Resource</th><th>Quantity</th><th>Minimum</th>
+                            <th>Status</th><th>Updated</th><th>Update this row</th></tr>
+                    </thead>
+                    <tbody>
+                    {% for row in shelter.inventory %}
+                    <tr>
+                        <td class="cell-name">{{ row.item }}{% if row.meta.restricted %} <span class="badge badge-unknown">RESTRICTED</span>{% endif %}</td>
+                        <td class="cell-number">{{ row.quantity }} {{ row.unit }}</td>
+                        <td class="cell-number">{{ row.min_required }}</td>
+                        <td class="cell-number">
+                            {% if row.status == 'sufficient' %}<span class="badge badge-open">SUFFICIENT</span>
+                            {% elif row.status == 'low' %}<span class="badge badge-limited">LOW</span>
+                            {% elif row.status == 'critical' %}<span class="badge badge-full">CRITICAL</span>
+                            {% elif row.status == 'unavailable' %}<span class="badge badge-full">UNAVAILABLE</span>
+                            {% else %}<span class="badge badge-unknown">UNKNOWN</span>{% endif %}
+                        </td>
+                        <td class="cell-address">{{ row.updated_at or 'never' }}</td>
+                        <td class="cell-actions">
+                            {% if row.meta.restricted %}
+                            <span class="panel-note">admin only</span>
+                            {% else %}
+                            <form class="inline-form inv-form" method="post"
+                                  action="{{ url_for('manager_update_inventory', shelter_id=shelter.id) }}">
+                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                                <input type="hidden" name="category" value="{{ row.category }}" />
+                                <input type="hidden" name="unit" value="{{ row.unit }}" />
+                                <input class="filter-search-sm inv-input" type="number" name="quantity"
+                                       min="0" step="1" value="{{ row.quantity }}"
+                                       aria-label="Quantity" required />
+                                <input class="filter-search-sm inv-input inv-input-min" type="number" name="min_required"
+                                       min="0" step="1" value="{{ row.min_required }}"
+                                       aria-label="Minimum required" required />
+                                <button type="submit" class="btn btn-outline btn-small">Save</button>
+                            </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            {% if shelter.history %}
+            <h3 class="panel-title">Recent inventory history (never overwritten)</h3>
+            <div class="table-scroll">
+                <table class="shelter-table">
+                    <thead><tr><th>When (UTC)</th><th>Resource</th><th>Old</th><th>New</th><th>By</th></tr></thead>
+                    <tbody>
+                    {% for entry in shelter.history %}
+                    <tr>
+                        <td class="cell-address">{{ entry.created_at }}</td>
+                        <td class="cell-name">{{ category_labels.get(entry.category, {}).get('label', entry.category) }}</td>
+                        <td class="cell-number">{{ entry.old_quantity if entry.old_quantity is not none else '—' }}</td>
+                        <td class="cell-number">{{ entry.new_quantity }}</td>
+                        <td class="cell-address">{{ entry.changed_by or 'seed' }}</td>
+                    </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% endif %}
+        </section>
+        {% endfor %}
+    {% else %}
+    <section class="panel">
+        <p class="panel-note">No shelters are assigned to your account yet.</p>
+    </section>
+    {% endif %}
+
+    <section class="panel">
+        <h2 class="panel-title">Reports for your shelters</h2>
+        {% if reports %}
+        <div class="table-scroll">
+            <table class="shelter-table">
+                <thead><tr><th>ID</th><th>Shelter</th><th>Category</th><th>Urgency</th><th>Status</th><th>Description</th></tr></thead>
+                <tbody>
+                {% for report in reports %}
+                <tr>
+                    <td class="cell-number">{{ report.id }}</td>
+                    <td class="cell-name">{{ report.shelter_name }}</td>
+                    <td class="cell-address">{{ category_labels.get(report.category, {}).get('label', report.category or '—') }}</td>
+                    <td class="cell-number">{{ report.severity }}</td>
+                    <td class="cell-number">{{ report.status }}</td>
+                    <td class="cell-address">{{ report.description }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="panel-note">No shortage reports relate to your assigned shelters yet.</p>
+        {% endif %}
+    </section>
+
+    <section class="panel">
+        <h2 class="panel-title">Submit a resource request</h2>
+        <form class="shelter-form" method="post"
+              action="{{ url_for('manager_submit_request') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <div class="form-field form-field-half">
+                <label for="req_shelter">Assigned shelter</label>
+                <select id="req_shelter" name="shelter_id" required>
+                    {% for shelter in shelters %}
+                    <option value="{{ shelter.id }}">{{ shelter.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-field form-field-half">
+                <label for="req_item">Item needed</label>
+                <input type="text" id="req_item" name="item" required minlength="2" maxlength="120" />
+            </div>
+            <div class="form-field form-field-half">
+                <label for="req_quantity">Quantity</label>
+                <input type="number" id="req_quantity" name="quantity" required min="1" step="1" />
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-small">Submit request</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="panel">
+        <h2 class="panel-title">Your submitted requests</h2>
+        {% if resource_requests %}
+        <div class="table-scroll">
+            <table class="shelter-table">
+                <thead><tr><th>Shelter</th><th>Item</th><th>Quantity</th><th>Status</th><th>Submitted</th></tr></thead>
+                <tbody>
+                {% for req in resource_requests %}
+                <tr>
+                    <td class="cell-name">{{ req.shelter_name }}</td>
+                    <td class="cell-address">{{ req.item }}</td>
+                    <td class="cell-number">{{ req.quantity }}</td>
+                    <td class="cell-number">{{ req.status }}</td>
+                    <td class="cell-address">{{ req.created_at }}</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="panel-note">You have not submitted any resource requests yet.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

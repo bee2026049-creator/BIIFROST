@@ -1,0 +1,63 @@
+{% extends "layout.html" %}
+{% block title %}BIFROST — Approvals{% endblock %}
+{% block content %}
+<div class="container">
+    <p class="section-eyebrow">Accountability</p>
+    <h1 class="dashboard-title">Second-person approvals</h1>
+    <p class="section-text">
+        High-impact operations (permanently deleting or deactivating a
+        shelter) require one administrator to request the change with a
+        reason, and a DIFFERENT administrator to approve it. Requests and
+        decisions are recorded in the audit log.
+    </p>
+
+    <section class="panel">
+        <h2 class="panel-title">Approval requests</h2>
+        {% if approvals %}
+        <div class="table-scroll">
+            <table class="shelter-table">
+                <thead>
+                    <tr><th>ID</th><th>Action</th><th>Requested by</th>
+                        <th>Reason</th><th>Status</th><th>Decision</th></tr>
+                </thead>
+                <tbody>
+                {% for approval in approvals %}
+                <tr>
+                    <td class="cell-number">{{ approval.id }}</td>
+                    <td class="cell-name">{{ approval.summary }}</td>
+                    <td class="cell-address">{{ approval.requested_by_name }}</td>
+                    <td class="cell-address">{{ approval.reason }}</td>
+                    <td class="cell-number">
+                        {% if approval.status == 'pending' %}
+                            <span class="badge badge-limited">PENDING</span>
+                        {% elif approval.status == 'approved' %}
+                            <span class="badge badge-open">APPROVED</span>
+                        {% else %}
+                            <span class="badge badge-full">REJECTED</span>
+                        {% endif %}
+                    </td>
+                    <td class="cell-actions">
+                        {% if approval.status == 'pending' %}
+                        <form class="inline-form" method="post"
+                              action="{{ url_for('admin_decide_approval', approval_id=approval.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                            <button type="submit" name="decision" value="approved"
+                                    class="btn btn-outline btn-small">Approve</button>
+                            <button type="submit" name="decision" value="rejected"
+                                    class="btn btn-danger btn-small">Reject</button>
+                        </form>
+                        {% elif approval.decided_by_name %}
+                        <span class="panel-note">by {{ approval.decided_by_name }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="panel-note">No approval requests yet.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

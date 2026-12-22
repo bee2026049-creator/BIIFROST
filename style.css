@@ -1,0 +1,1214 @@
+/*
+   BIFROST - Stylesheet
+   =====================
+   This file controls the LOOK of the landing page:
+   colors, fonts, spacing, layout, and responsiveness.
+
+   THEME (professional dark navy, cyan, green):
+     --navy-deep : darkest background color
+     --navy-soft : slightly lighter navy for cards/sections
+     --cyan      : primary accent (buttons, highlights)
+     --green     : secondary accent (success-style highlights)
+     --text      : main body text color (soft off-white)
+     --muted     : dimmer text for secondary lines
+
+   HOW TO READ THIS FILE:
+     - "CSS variables" (the :root block below) are named values we
+       reuse everywhere, so changing one line re-themes the whole site.
+     - Each block like ".hero { ... }" styles every HTML element that
+       has class="hero".
+     - The "@media" block near the end adjusts the layout for small
+       screens (phones), which is what makes the page "responsive".
+*/
+
+/* ---------- 1. Theme variables and base defaults ---------- */
+:root {
+    --navy-deep: #060d1f;      /* page background */
+    --navy-soft: #0c1730;      /* cards and sections */
+    --navy-line: #1b2a4a;      /* borders and dividers */
+    --cyan: #22d3ee;            /* primary accent */
+    --green: #34d399;          /* secondary accent */
+    --text: #e6edf7;           /* main text */
+    --muted: #9fb0c9;          /* secondary text */
+    --radius: 14px;            /* rounded corners on cards/buttons */
+}
+
+/* Reset browser defaults so all browsers render the page the same way */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    background: var(--navy-deep);
+    color: var(--text);
+    line-height: 1.6;
+}
+
+/* Centered content wrapper used inside sections */
+.container {
+    width: min(1100px, 92%);    /* never wider than 1100px or 92% of screen */
+    margin: 0 auto;
+}
+
+.container.narrow {
+    width: min(760px, 92%);
+}
+
+/* ---------- 2. Navigation bar ---------- */
+.navbar {
+    position: sticky;           /* bar stays visible at the top when scrolling */
+    top: 0;
+    z-index: 10;
+    background: rgba(6, 13, 31, 0.9);
+    border-bottom: 1px solid var(--navy-line);
+    backdrop-filter: blur(8px);
+}
+
+.nav-inner {
+    width: min(1100px, 92%);
+    margin: 0 auto;
+    display: flex;              /* lays out brand, links, button in one row */
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 0.9rem 0;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-decoration: none;
+    color: var(--text);
+    font-size: 1.15rem;
+}
+
+/* Small decorative square next to the brand name */
+.brand-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    background: linear-gradient(135deg, var(--cyan), var(--green));
+}
+
+.nav-links {
+    display: flex;
+    list-style: none;           /* removes bullet points */
+    gap: 1.6rem;
+}
+
+.nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.95rem;
+    transition: color 0.2s ease;
+}
+
+/* Links light up in cyan when hovered with the mouse */
+.nav-links a:hover {
+    color: var(--cyan);
+}
+
+/* ---------- 3. Buttons ---------- */
+.btn {
+    display: inline-block;
+    padding: 0.8rem 1.6rem;
+    border-radius: var(--radius);
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+/* Primary button: cyan filled */
+.btn-primary {
+    background: var(--cyan);
+    color: #04121a;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px); /* lifts the button slightly */
+    box-shadow: 0 10px 24px rgba(34, 211, 238, 0.35);
+}
+
+/* Outline button: transparent with a cyan border */
+.btn-outline {
+    border: 1px solid var(--cyan);
+    color: var(--cyan);
+}
+
+.btn-outline:hover {
+    background: rgba(34, 211, 238, 0.12);
+}
+
+/* Ghost button: subtle, used next to the primary one */
+.btn-ghost {
+    border: 1px solid var(--navy-line);
+    color: var(--text);
+}
+
+.btn-ghost:hover {
+    border-color: var(--green);
+    color: var(--green);
+}
+
+.btn-small {
+    padding: 0.5rem 1.1rem;
+    font-size: 0.9rem;
+}
+
+/* ---------- 4. Hero section ---------- */
+.hero {
+    padding: 7rem 1.5rem 6rem;
+    text-align: center;
+    background:
+        radial-gradient(ellipse at top, rgba(34, 211, 238, 0.10), transparent 60%),
+        radial-gradient(ellipse at bottom, rgba(52, 211, 153, 0.08), transparent 60%),
+        var(--navy-deep);
+}
+
+.hero-eyebrow {
+    color: var(--cyan);
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+    font-size: 0.8rem;
+    margin-bottom: 1rem;
+}
+
+.hero-title {
+    font-size: clamp(2.2rem, 5vw, 3.6rem); /* scales with screen size */
+    line-height: 1.15;
+    font-weight: 800;
+    margin-bottom: 1.2rem;
+}
+
+/* Colored words inside the big title */
+.accent-cyan { color: var(--cyan); }
+.accent-green { color: var(--green); }
+
+.hero-subtitle {
+    width: min(640px, 100%);
+    margin: 0 auto 2rem;
+    color: var(--muted);
+    font-size: 1.1rem;
+}
+
+.hero-actions {
+    display: flex;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.hero-note {
+    margin-top: 1.4rem;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+/* ---------- 5. Shared section styling ---------- */
+.about,
+.features,
+.get-started {
+    padding: 5rem 1.5rem;
+}
+
+.features,
+.get-started {
+    background: var(--navy-soft);
+    border-top: 1px solid var(--navy-line);
+    border-bottom: 1px solid var(--navy-line);
+}
+
+.section-eyebrow {
+    color: var(--green);
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    font-size: 0.78rem;
+    margin-bottom: 0.6rem;
+}
+
+.section-title {
+    font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+    margin-bottom: 1rem;
+}
+
+.section-text {
+    color: var(--muted);
+    max-width: 720px;
+    margin-bottom: 1rem;
+}
+
+/* ---------- 6. Feature cards ---------- */
+.card-grid {
+    display: grid;
+    gap: 1.5rem;
+    /* Three equal columns on wide screens */
+    grid-template-columns: repeat(3, 1fr);
+    margin-top: 2.5rem;
+}
+
+.card {
+    background: var(--navy-deep);
+    border: 1px solid var(--navy-line);
+    border-radius: var(--radius);
+    padding: 2rem 1.6rem;
+    transition: transform 0.25s ease, border-color 0.25s ease;
+}
+
+/* Cards rise and gain a cyan border when hovered */
+.card:hover {
+    transform: translateY(-6px);
+    border-color: var(--cyan);
+}
+
+.card-icon {
+    font-size: 2rem;
+    width: 56px;
+    height: 56px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: linear-gradient(135deg, rgba(34, 211, 238, 0.16), rgba(52, 211, 153, 0.16));
+    margin-bottom: 1.2rem;
+}
+
+.card-title {
+    font-size: 1.15rem;
+    margin-bottom: 0.6rem;
+}
+
+.card-text {
+    color: var(--muted);
+    font-size: 0.95rem;
+}
+
+/* ---------- 7. Placeholder "Get Started" section ---------- */
+.get-started {
+    text-align: center;
+}
+
+.get-started .section-text {
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.placeholder-note {
+    display: inline-block;
+    margin-top: 1rem;
+    padding: 0.5rem 1.2rem;
+    border: 1px dashed var(--green);
+    border-radius: 999px;
+    color: var(--green);
+    font-size: 0.85rem;
+}
+
+/* ---------- 8. Footer ---------- */
+.footer {
+    padding: 2rem 1.5rem;
+    border-top: 1px solid var(--navy-line);
+}
+
+.footer-inner {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    color: var(--muted);
+    font-size: 0.9rem;
+}
+
+.footer-tag {
+    color: var(--cyan);
+}
+
+/* ---------- 9. Fade-in animation class (used by script.js) ---------- */
+.reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+/* When JS adds .reveal-visible, the element fades into place */
+.reveal-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* ---------- 10. Responsive rules for small screens (phones) ---------- */
+@media (max-width: 760px) {
+    /* Stack cards vertically instead of three across */
+    .card-grid {
+        grid-template-columns: 1fr;
+    }
+
+    /* Simplify the navigation: keep brand and button, hide link list */
+    .nav-links {
+        display: none;
+    }
+
+    .hero {
+        padding: 5rem 1rem 4rem;
+    }
+}
+
+/* ===================================================================== */
+/* ================== DASHBOARD MODULE STYLES ========================== */
+/* ====================================================================== */
+/* Everything above this point belongs to the original landing page and   */
+/* is unchanged. The rules below style the Shelter Management Dashboard  */
+/* pages (dashboard, edit shelter, delete confirmation, 404). They reuse  */
+/* the same theme variables declared at the top of this file, so the     */
+/* dashboard automatically matches the navy/cyan/green look.             */
+
+/* ---------- D1. Page shell for all dashboard pages ---------- */
+.dashboard-main {
+    padding: 3.5rem 1.5rem 4rem;
+}
+
+.dashboard-title {
+    font-size: clamp(1.7rem, 4vw, 2.4rem);
+    margin-bottom: 0.8rem;
+}
+
+/* Narrower wrapper used by the edit / confirm / 404 pages */
+.narrow-form {
+    width: min(760px, 92%);
+}
+
+/* ---------- D2. Summary tiles ---------- */
+.stats-grid {
+    display: grid;
+    gap: 1.2rem;
+    /* Four tiles across on wide screens */
+    grid-template-columns: repeat(4, 1fr);
+    margin: 2.2rem 0;
+}
+
+.stat-card {
+    background: var(--navy-soft);
+    border: 1px solid var(--navy-line);
+    border-radius: var(--radius);
+    padding: 1.4rem 1.2rem;
+    text-align: center;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-4px);
+}
+
+/* Each tile gets its own accent colour on the big number */
+.stat-cyan  .stat-value { color: var(--cyan); }
+.stat-blue  .stat-value { color: #93c5fd; }
+.stat-green .stat-value { color: var(--green); }
+.stat-red   .stat-value { color: #f87171; }
+
+.stat-value {
+    font-size: 2.4rem;
+    font-weight: 800;
+    line-height: 1.1;
+}
+
+.stat-label {
+    color: var(--muted);
+    font-size: 0.85rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-top: 0.4rem;
+}
+
+/* ---------- D3. Panels (cards that hold the form and the table) ---------- */
+.panel {
+    background: var(--navy-soft);
+    border: 1px solid var(--navy-line);
+    border-radius: var(--radius);
+    padding: 2rem 1.6rem;
+    margin-bottom: 2rem;
+}
+
+/* Red-tinted border for the delete confirmation panel */
+.panel-warning {
+    border-color: rgba(248, 113, 113, 0.6);
+}
+
+.panel-title {
+    font-size: 1.3rem;
+    margin-bottom: 0.5rem;
+}
+
+.panel-note {
+    color: var(--muted);
+    font-size: 0.95rem;
+    margin-bottom: 1.2rem;
+}
+
+/* ---------- D4. Forms ---------- */
+.shelter-form {
+    display: grid;
+    gap: 1.1rem;
+    grid-template-columns: 1fr 1fr;
+}
+
+/* Name spans the full width; address spans the full width */
+.form-field:first-child,
+.form-field:nth-child(2) {
+    grid-column: 1 / -1;
+}
+
+.form-field label {
+    display: block;
+    color: var(--text);
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin-bottom: 0.4rem;
+}
+
+.form-field input {
+    width: 100%;
+    padding: 0.7rem 0.9rem;
+    border-radius: 10px;
+    border: 1px solid var(--navy-line);
+    background: var(--navy-deep);
+    color: var(--text);
+    font-size: 0.95rem;
+    font-family: inherit;
+}
+
+.form-field input:focus {
+    outline: none;
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.18);
+}
+
+.form-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 0.9rem;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-top: 0.4rem;
+}
+
+.confirm-form .form-actions {
+    margin-top: 1.6rem;
+}
+
+.confirm-text {
+    color: #f87171 !important;
+    font-weight: 600;
+}
+
+/* ---------- D5. Danger button (delete actions) ---------- */
+.btn-danger {
+    border: 1px solid #f87171;
+    color: #f87171;
+    background: transparent;
+}
+
+.btn-danger:hover {
+    background: rgba(248, 113, 113, 0.14);
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(248, 113, 113, 0.25);
+}
+
+/* ---------- D6. Shelter table ---------- */
+.table-scroll {
+    /* Lets the table scroll sideways on very narrow screens */
+    overflow-x: auto;
+}
+
+.shelter-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+    min-width: 760px;
+}
+
+.shelter-table th,
+.shelter-table td {
+    padding: 0.85rem 0.9rem;
+    border-bottom: 1px solid var(--navy-line);
+    text-align: left;
+    vertical-align: middle;
+}
+
+.shelter-table th {
+    color: var(--muted);
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.shelter-table tbody tr:hover {
+    background: rgba(34, 211, 238, 0.05);
+}
+
+.cell-name {
+    font-weight: 600;
+}
+
+.cell-address {
+    color: var(--muted);
+}
+
+.cell-number,
+.cell-actions {
+    text-align: center;
+    white-space: nowrap;
+}
+
+.cell-actions .btn {
+    margin-right: 0.35rem;
+}
+
+/* ---------- D7. Status badges ---------- */
+.badge {
+    display: inline-block;
+    padding: 0.25rem 0.8rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+}
+
+.badge-open {
+    background: rgba(52, 211, 153, 0.14);
+    color: var(--green);
+    border: 1px solid rgba(52, 211, 153, 0.5);
+}
+
+.badge-full {
+    background: rgba(248, 113, 113, 0.14);
+    color: #f87171;
+    border: 1px solid rgba(248, 113, 113, 0.5);
+}
+
+/* ---------- D8. Flash messages ---------- */
+.flash-stack {
+    display: grid;
+    gap: 0.6rem;
+    margin-bottom: 1.4rem;
+}
+
+.flash {
+    padding: 0.7rem 1rem;
+    border-radius: 10px;
+    font-size: 0.9rem;
+    border: 1px solid;
+}
+
+.flash-success {
+    background: rgba(52, 211, 153, 0.1);
+    border-color: rgba(52, 211, 153, 0.5);
+    color: var(--green);
+}
+
+.flash-error {
+    background: rgba(248, 113, 113, 0.1);
+    border-color: rgba(248, 113, 113, 0.5);
+    color: #fca5a5;
+}
+
+/* ---------- D9. Small "back" link under the panels ---------- */
+.dashboard-back {
+    margin-top: 1rem;
+}
+
+/* ---------- D10. Responsive rules for the dashboard ---------- */
+@media (max-width: 900px) {
+    /* Four tiles become a 2x2 grid on tablets */
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 760px) {
+    /* Single-column tiles and forms on phones */
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .shelter-form {
+        grid-template-columns: 1fr;
+    }
+
+    .form-field:first-child,
+    .form-field:nth-child(2) {
+        grid-column: auto;
+    }
+
+    .dashboard-main {
+        padding: 2.5rem 1rem 3rem;
+    }
+}
+
+/* ====================================================================== */
+/* ================ ROLE / PUBLIC-SITE MODULE STYLES ==================== */
+/* ====================================================================== */
+/* Everything above this point belongs to the landing page and the first */
+/* dashboard module. The rules below style the shared page layout, the   */
+/* public shelter directory and map, the login form, and the manager,   */
+/* responder, admin and auditor portals. They reuse the same theme      */
+/* variables at the top of this file.                                    */
+
+/* ---------- P1. Shared layout additions ---------- */
+.page-main {
+    padding: 3rem 1.5rem 4rem;
+    min-height: 70vh;
+}
+
+.container-wide {
+    width: min(1280px, 94%);
+}
+
+.nav-wrap {
+    flex-wrap: wrap;
+    row-gap: 0.6rem;
+}
+
+.nav-side {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+}
+
+.nav-user {
+    color: var(--muted);
+    font-size: 0.85rem;
+    white-space: nowrap;
+}
+
+.inline-form {
+    display: inline;
+}
+
+.text-link {
+    color: var(--cyan);
+    text-decoration: none;
+}
+
+.text-link:hover {
+    text-decoration: underline;
+}
+
+/* ---------- P2. Filters and search bars ---------- */
+.filter-bar {
+    margin-bottom: 1.6rem;
+}
+
+.filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    align-items: center;
+}
+
+.filter-search {
+    flex: 1 1 240px;
+    padding: 0.6rem 0.9rem;
+    border-radius: 10px;
+    border: 1px solid var(--navy-line);
+    background: var(--navy-deep);
+    color: var(--text);
+    font-size: 0.95rem;
+}
+
+.filter-search-sm {
+    flex: 0 1 240px;
+    font-size: 0.85rem;
+    padding: 0.45rem 0.7rem;
+}
+
+.filter-select {
+    padding: 0.6rem 0.8rem;
+    border-radius: 10px;
+    border: 1px solid var(--navy-line);
+    background: var(--navy-deep);
+    color: var(--text);
+    font-size: 0.95rem;
+}
+
+.filter-select-sm {
+    font-size: 0.85rem;
+    padding: 0.45rem 0.6rem;
+}
+
+.filter-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--text);
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+/* ---------- P3. Public shelter list ---------- */
+.shelter-list {
+    display: grid;
+    gap: 1.2rem;
+}
+
+.shelter-list-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.shelter-list-item .panel-title {
+    margin-bottom: 0.4rem;
+}
+
+/* ---------- P4. Extra badges (limited / unknown) ---------- */
+.badge-limited {
+    background: rgba(251, 191, 36, 0.14);
+    color: #fbbf24;
+    border: 1px solid rgba(251, 191, 36, 0.5);
+}
+
+.badge-unknown {
+    background: rgba(159, 176, 201, 0.12);
+    color: var(--muted);
+    border: 1px solid rgba(159, 176, 201, 0.5);
+}
+
+/* ---------- P5. Map page ---------- */
+.map-controls {
+    margin-top: 0;
+}
+
+.map-layout {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 1.2rem;
+    align-items: stretch;
+}
+
+.map-canvas {
+    min-height: 480px;
+    border-radius: var(--radius);
+    border: 1px solid var(--navy-line);
+    overflow: hidden;
+    z-index: 0;   /* keep Leaflet panes below the sticky navbar */
+}
+
+.map-panel {
+    margin-bottom: 0;
+    overflow-wrap: anywhere;
+}
+
+.map-legend {
+    margin-top: 1rem;
+    display: flex;
+    gap: 1.2rem;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.legend-dot {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    margin-right: 0.35rem;
+    vertical-align: middle;
+}
+
+.legend-available { background: var(--green); }
+.legend-limited   { background: #fbbf24; }
+.legend-full      { background: #f87171; }
+.legend-unknown   { background: var(--muted); }
+
+/* ---------- P6. Forms: extra field helpers ---------- */
+.form-field-span {
+    grid-column: 1 / -1;
+}
+
+.shelter-form textarea,
+.shelter-form select {
+    width: 100%;
+    padding: 0.7rem 0.9rem;
+    border-radius: 10px;
+    border: 1px solid var(--navy-line);
+    background: var(--navy-deep);
+    color: var(--text);
+    font-size: 0.95rem;
+    font-family: inherit;
+}
+
+.shelter-form textarea:focus,
+.shelter-form select:focus {
+    outline: none;
+    border-color: var(--cyan);
+}
+
+.login-wrap {
+    padding-top: 1rem;
+}
+
+/* ---------- P7. Responder report cards ---------- */
+.report-card {
+    background: var(--navy-deep);
+    border: 1px solid var(--navy-line);
+    border-radius: var(--radius);
+    padding: 1.4rem 1.2rem;
+    margin-bottom: 1.2rem;
+}
+
+.report-card .filter-row {
+    margin-top: 0.8rem;
+}
+
+.report-actions {
+    gap: 0.5rem;
+}
+
+/* ---------- P8. Responsive rules for the new pages ---------- */
+@media (max-width: 960px) {
+    /* Stack the map and its information panel on tablets/phones */
+    .map-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .map-canvas {
+        min-height: 380px;
+    }
+}
+
+/* ====================================================================== */
+/* ============= FULL SYSTEM MODULE STYLES (Parts 3-12) ================= */
+/* ====================================================================== */
+/* Appended sections only; everything above is unchanged. Reuses the      */
+/* same theme variables.                                                   */
+
+/* ---------- F1. Utility / accessibility ---------- */
+/* Visually hidden but available to screen readers and keyboard users */
+.visually-hidden {
+    position: absolute;
+    width: 1px; height: 1px;
+    margin: -1px; padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ---------- F2. Nav extras ---------- */
+.lang-form {
+    display: inline-flex;
+    align-items: center;
+}
+
+.nav-bell {
+    color: var(--green);
+    font-size: 0.85rem;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.nav-bell:hover {
+    color: var(--cyan);
+    text-decoration: underline;
+}
+
+/* ---------- F3. Status badges added by later modules ---------- */
+.badge-closed {
+    background: rgba(100, 116, 139, 0.2);
+    color: #cbd5e1;
+    border: 1px solid rgba(148, 163, 184, 0.6);
+}
+
+.stat-limited .stat-value { color: #fbbf24; }
+
+/* ---------- F4. Public content helpers ---------- */
+.plain-list,
+.acc-list {
+    margin: 0.4rem 0 0.8rem 1.2rem;
+    color: var(--muted);
+    line-height: 1.7;
+}
+
+.note-warning {
+    color: #fbbf24 !important;
+    font-weight: 600;
+}
+
+/* ---------- F5. Directions box on the map panel ---------- */
+.directions-box {
+    margin-top: 1rem;
+    display: grid;
+    gap: 0.45rem;
+    border-top: 1px solid var(--navy-line);
+    padding-top: 1rem;
+}
+
+.directions-box label {
+    color: var(--text);
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.directions-box input[type="text"],
+.directions-box select {
+    padding: 0.55rem 0.7rem;
+    border-radius: 10px;
+    border: 1px solid var(--navy-line);
+    background: var(--navy-deep);
+    color: var(--text);
+    font-size: 0.9rem;
+}
+
+.directions-box .dir-status {
+    margin: 0.2rem 0 0;
+    min-height: 1.2rem;
+}
+
+.directions-box a {
+    display: inline-block;
+    margin-top: 0.4rem;
+}
+
+/* ---------- F6. Inline portal forms ---------- */
+.status-form,
+.inv-form {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    flex-wrap: wrap;
+}
+
+.inv-input {
+    width: 5.5rem;
+}
+
+.inv-input-min {
+    width: 5rem;
+}
+
+/* ---------- F7. Accessibility flag grid in admin forms ---------- */
+.acc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0.5rem;
+    align-items: center;
+}
+
+/* ---------- F8. Analytics trend bars (pure CSS, low bandwidth) ---------- */
+.trend-list {
+    display: grid;
+    gap: 0.6rem;
+    margin-top: 0.8rem;
+}
+
+.trend-row {
+    display: grid;
+    grid-template-columns: 220px 1fr 70px;
+    gap: 0.8rem;
+    align-items: center;
+    font-size: 0.9rem;
+}
+
+.trend-label {
+    color: var(--text);
+}
+
+.trend-bar {
+    display: block;
+    height: 12px;
+    border-radius: 999px;
+    background: var(--navy-deep);
+    border: 1px solid var(--navy-line);
+    overflow: hidden;
+}
+
+.trend-fill {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+}
+
+.trend-pos { background: var(--green); }
+.trend-neg { background: #f87171; }
+
+.trend-value {
+    color: var(--muted);
+    text-align: right;
+}
+
+/* ---------- F9. Responsive rules for the new modules ---------- */
+@media (max-width: 760px) {
+    .trend-row {
+        grid-template-columns: 1fr;
+        gap: 0.3rem;
+    }
+
+    .trend-value {
+        text-align: left;
+    }
+
+    .nav-bell, .nav-user {
+        display: none;   /* keep the small-screen bar uncluttered */
+    }
+}
+
+/* ====================================================================== */
+/* ========= HOMEPAGE NAVIGATION / UI INTEGRATION (appended) ============ */
+/* ====================================================================== */
+/* Appended rules only; everything above is unchanged. These support the  */
+/* functional homepage: keyboard focus states, active navigation links,  */
+/* clickable feature cards, the mobile navigation toggle and footer      */
+/* quick links.                                                          */
+
+/* ---------- N1. Keyboard focus visibility for every control ---------- */
+.brand:focus-visible,
+.nav-links a:focus-visible,
+.nav-toggle:focus-visible,
+.btn:focus-visible,
+.card-link:focus-visible,
+.footer-links a:focus-visible,
+.skip-link:focus-visible,
+.text-link:focus-visible,
+.nav-bell:focus-visible {
+    outline: 2px solid var(--cyan);
+    outline-offset: 3px;
+    border-radius: 6px;
+}
+
+/* ---------- N2. Active navigation item ---------- */
+.nav-links a.active,
+.nav-links a[aria-current="page"] {
+    color: var(--cyan);
+    text-decoration: underline;
+    text-underline-offset: 6px;
+    text-decoration-thickness: 2px;
+}
+
+/* ---------- N3. Clickable feature cards ---------- */
+.card-link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+}
+
+.card-link:hover {
+    transform: translateY(-6px);
+    border-color: var(--cyan);
+}
+
+.card-cta {
+    display: inline-block;
+    margin-top: 1rem;
+    color: var(--cyan);
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.card-link:hover .card-cta,
+.card-link:focus-visible .card-cta {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
+/* ---------- N4. Skip link (visible only when focused) ---------- */
+.skip-link {
+    position: absolute;
+    left: -999px;
+    top: 0;
+}
+
+.skip-link:focus {
+    left: 1rem;
+    top: 0.6rem;
+    z-index: 50;
+    background: var(--navy-soft);
+    color: var(--cyan);
+    padding: 0.5rem 0.9rem;
+    border: 1px solid var(--cyan);
+    text-decoration: none;
+}
+
+/* ---------- N5. Footer quick links ---------- */
+.footer-links {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    font-size: 0.85rem;
+}
+
+.footer-links a {
+    color: var(--muted);
+    text-decoration: none;
+}
+
+.footer-links a:hover {
+    color: var(--cyan);
+    text-decoration: underline;
+}
+
+/* ---------- N6. Mobile navigation toggle button ---------- */
+.nav-toggle {
+    display: none;              /* hidden on desktop */
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    width: 42px;
+    height: 38px;
+    padding: 6px;
+    background: transparent;
+    border: 1px solid var(--navy-line);
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.nav-toggle-bar {
+    display: block;
+    height: 2px;
+    width: 100%;
+    border-radius: 2px;
+    background: var(--text);
+    transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.nav-toggle[aria-expanded="true"] .nav-toggle-bar:nth-child(2) {
+    transform: translateY(6px) rotate(45deg);
+}
+
+.nav-toggle[aria-expanded="true"] .nav-toggle-bar:nth-child(3) {
+    opacity: 0;
+}
+
+.nav-toggle[aria-expanded="true"] .nav-toggle-bar:nth-child(4) {
+    transform: translateY(-6px) rotate(-45deg);
+}
+
+/* ---------- N7. Mobile menu behaviour (all pages) ---------- */
+@media (max-width: 760px) {
+    .nav-toggle {
+        display: inline-flex;
+    }
+
+    /* The hidden link list becomes a full-width dropdown */
+    .nav-links {
+        width: 100%;
+        flex-direction: column;
+        gap: 0.7rem;
+        padding: 0.4rem 0 0.8rem;
+        order: 5;                 /* drop below brand / login / toggle */
+    }
+
+    .nav-links.nav-open {
+        display: flex;
+    }
+
+    .nav-links a.active,
+    .nav-links a[aria-current="page"] {
+        text-underline-offset: 4px;
+    }
+}

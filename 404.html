@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<!--
+  BIFROST - Not Found (404) Template
+  ==================================
+  Shown when someone opens a link to a shelter id that no longer
+  exists (for example, a stale Edit link after that shelter was
+  deleted, or a mistyped URL).
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BIFROST — Page Not Found</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+
+<body>
+    <header class="navbar">
+        <nav class="nav-inner" aria-label="Not found navigation">
+            <a class="brand" href="/">
+                <span class="brand-dot"></span>
+                BIFROST
+            </a>
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+                <li><a href="/dashboard">Dashboard</a></li>
+            </ul>
+            <a class="btn btn-outline btn-small" href="/dashboard">Go to dashboard</a>
+        </nav>
+    </header>
+
+    <main class="dashboard-main">
+        <div class="container narrow-form">
+            <p class="section-eyebrow">Shelter management module</p>
+            <h1 class="dashboard-title">Page not found</h1>
+            <section class="panel">
+                <p class="panel-note">
+                    The shelter or page you asked for does not exist. It may
+                    have been deleted, or the link may be mistyped.
+                </p>
+                <div class="form-actions">
+                    <a class="btn btn-primary" href="/dashboard">Back to the dashboard</a>
+                    <a class="btn btn-ghost" href="/">Back to the homepage</a>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <p>&copy; <span id="year">2026</span> BIFROST. All rights reserved.</p>
+            <p class="footer-tag">Demonstration project — fictional shelter data.</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

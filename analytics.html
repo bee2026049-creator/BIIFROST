@@ -1,0 +1,144 @@
+{% extends "layout.html" %}
+{% block title %}BIFROST — Analytics{% endblock %}
+{% block content %}
+<div class="container">
+    <p class="section-eyebrow">Planning &amp; analytics</p>
+    <h1 class="dashboard-title">Analytics dashboard</h1>
+    <p class="section-text">
+        Aggregated operational figures for authorized staff, built from the
+        demonstration database. All numbers come from demo data, are clearly
+        not live operational statistics, and are never shown to the public.
+    </p>
+
+    <form class="panel filter-bar" method="get"
+          action="{{ url_for('analytics_home') }}">
+        <div class="filter-row">
+            <label class="filter-check" for="an-from">From
+                <input class="filter-select-sm" type="date" id="an-from" name="from"
+                       value="{{ filters.from }}" /></label>
+            <label class="filter-check" for="an-to">To
+                <input class="filter-select-sm" type="date" id="an-to" name="to"
+                       value="{{ filters.to }}" /></label>
+            <select class="filter-select" name="shelter" aria-label="Filter by shelter">
+                <option value="">All shelters</option>
+                {% for shelter in shelters_for_filter %}
+                <option value="{{ shelter.id }}" {{ 'selected' if filters.shelter == shelter.id|string }}>{{ shelter.name }}</option>
+                {% endfor %}
+            </select>
+            <select class="filter-select" name="category" aria-label="Filter by resource">
+                <option value="">All resources</option>
+                {% for category in resource_categories %}
+                <option value="{{ category.key }}" {{ 'selected' if filters.category == category.key }}>{{ category.label }}</option>
+                {% endfor %}
+            </select>
+            <select class="filter-select" name="report_status" aria-label="Filter by report status">
+                <option value="">All report statuses</option>
+                {% for status in ['submitted','under_review','verified','assigned','in_progress','resolved','rejected'] %}
+                <option value="{{ status }}" {{ 'selected' if filters.report_status == status }}>{{ status }}</option>
+                {% endfor %}
+            </select>
+            <input class="filter-search filter-search-sm" type="text" name="region"
+                   value="{{ filters.region }}" placeholder="Region (address text)" aria-label="Region filter" />
+            <button type="submit" class="btn btn-primary btn-small">Apply filters</button>
+            <a class="btn btn-ghost btn-small" href="{{ url_for('analytics_home') }}">Reset</a>
+        </div>
+    </form>
+
+    <section class="stats-grid">
+        <div class="stat-card stat-cyan"><p class="stat-value">{{ active_shelters }}</p>
+            <p class="stat-label">Active shelters</p></div>
+        <div class="stat-card stat-blue"><p class="stat-value">{{ total_capacity }}</p>
+            <p class="stat-label">Total capacity</p></div>
+        <div class="stat-card stat-blue"><p class="stat-value">{{ occupied }}</p>
+            <p class="stat-label">Occupied spaces</p></div>
+        <div class="stat-card stat-green"><p class="stat-value">{{ available }}</p>
+            <p class="stat-label">Available spaces</p></div>
+        <div class="stat-card stat-red"><p class="stat-value">{{ full_shelters }}</p>
+            <p class="stat-label">Shelters at full capacity</p></div>
+        <div class="stat-card stat-red"><p class="stat-value">{{ critical_count }}</p>
+            <p class="stat-label">Critical resource shortages</p></div>
+        <div class="stat-card stat-blue"><p class="stat-value">{{ pending_reports }}</p>
+            <p class="stat-label">Pending reports</p></div>
+        <div class="stat-card stat-green"><p class="stat-value">{{ verified_reports }}</p>
+            <p class="stat-label">Verified reports</p></div>
+        <div class="stat-card stat-cyan"><p class="stat-value">{{ resolved_reports }}</p>
+            <p class="stat-label">Resolved reports</p></div>
+        <div class="stat-card stat-green"><p class="stat-value">{{ '—' if avg_resolution_hours is none else '%.1f'|format(avg_resolution_hours) }}</p>
+            <p class="stat-label">Avg. resolution (hours)</p></div>
+        <div class="stat-card stat-blue"><p class="stat-value">{{ total_rows }}</p>
+            <p class="stat-label">Tracked resource rows</p></div>
+        <div class="stat-card stat-limited"><p class="stat-value">{{ low_count }}</p>
+            <p class="stat-label">Resources running low</p></div>
+    </section>
+
+    <section class="panel">
+        <h2 class="panel-title">Resources running low (within filters)</h2>
+        {% if low_rows %}
+        <div class="table-scroll">
+            <table class="shelter-table">
+                <thead><tr><th>Shelter</th><th>Resource</th><th>Quantity</th><th>Minimum</th><th>Status</th></tr></thead>
+                <tbody>
+                {% for row in low_rows %}
+                <tr>
+                    <td class="cell-name">{{ row.shelter_name }}</td>
+                    <td class="cell-address">{{ row.item }}</td>
+                    <td class="cell-number">{{ row.quantity }} {{ row.unit }}</td>
+                    <td class="cell-number">{{ row.min_required }}</td>
+                    <td class="cell-number"><span class="badge badge-limited">LOW</span></td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}<p class="panel-note">No resources are below their minimum within the current filters.</p>{% endif %}
+    </section>
+
+    <section class="panel">
+        <h2 class="panel-title">Critical shortages (within filters)</h2>
+        {% if critical_rows %}
+        <div class="table-scroll">
+            <table class="shelter-table">
+                <thead><tr><th>Shelter</th><th>Resource</th><th>Quantity</th><th>Minimum</th><th>Status</th></tr></thead>
+                <tbody>
+                {% for row in critical_rows %}
+                <tr>
+                    <td class="cell-name">{{ row.shelter_name }}</td>
+                    <td class="cell-address">{{ row.item }}</td>
+                    <td class="cell-number">{{ row.quantity }} {{ row.unit }}</td>
+                    <td class="cell-number">{{ row.min_required }}</td>
+                    <td class="cell-number"><span class="badge badge-full">CRITICAL</span></td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}<p class="panel-note">No critical shortages within the current filters.</p>{% endif %}
+    </section>
+
+    <section class="panel">
+        <h2 class="panel-title">Historical inventory change by resource</h2>
+        <p class="panel-note">
+            Net change recorded in the inventory history within the current
+            filters. Negative bars mean stock was drawn down; positive bars
+            mean stock was added. Bars scale to the largest change shown.
+        </p>
+        {% if trends %}
+        <div class="trend-list">
+            {% set max_abs = trends.values()|map('abs')|max if trends else 1 %}
+            {% for category, delta in trends.items() %}
+            <div class="trend-row">
+                <span class="trend-label">{{ category_labels.get(category, {}).get('label', category) }}</span>
+                <span class="trend-bar">
+                    <span class="trend-fill {{ 'trend-neg' if delta < 0 else 'trend-pos' }}"
+                          style="width: {{ (delta|abs / (max_abs if max_abs else 1) * 100)|round(1) }}%"></span>
+                </span>
+                <span class="trend-value">{{ delta }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="panel-note">No inventory changes recorded within the current filters.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

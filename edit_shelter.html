@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<!--
+  BIFROST - Edit Shelter Template
+  ===============================
+  Shows a pre-filled form for ONE shelter. Saving it posts back to the
+  same /shelters/<id>/edit route, which validates the numbers again
+  before updating the database.
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BIFROST — Edit Shelter</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+
+<body>
+    <header class="navbar">
+        <nav class="nav-inner" aria-label="Edit shelter navigation">
+            <a class="brand" href="/">
+                <span class="brand-dot"></span>
+                BIFROST
+            </a>
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+                <li><a href="/dashboard">Dashboard</a></li>
+            </ul>
+            <a class="btn btn-outline btn-small" href="/dashboard">Back to dashboard</a>
+        </nav>
+    </header>
+
+    <main class="dashboard-main">
+        <div class="container narrow-form">
+
+            <p class="section-eyebrow">Shelter management module</p>
+            <h1 class="dashboard-title">Edit shelter</h1>
+
+            <!-- Flash messages: validation warnings appear here -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-stack">
+                        {% for category, message in messages %}
+                            <p class="flash flash-{{ category }}">{{ message }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <section class="panel">
+                <h2 class="panel-title">{{ shelter.name }}</h2>
+                <p class="panel-note">
+                    Change any detail and save. Available spaces must stay a
+                    whole number between 0 and the total capacity.
+                </p>
+
+                <form class="shelter-form"
+                      action="{{ url_for('edit_shelter_route', shelter_id=shelter.id) }}"
+                      method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                    <div class="form-field">
+                        <label for="name">Shelter name</label>
+                        <input type="text" id="name" name="name"
+                               value="{{ shelter.name }}" required maxlength="200" />
+                    </div>
+                    <div class="form-field">
+                        <label for="address">Address</label>
+                        <input type="text" id="address" name="address"
+                               value="{{ shelter.address }}" required maxlength="300" />
+                    </div>
+                    <div class="form-field form-field-half">
+                        <label for="total_capacity">Total capacity</label>
+                        <input type="number" id="total_capacity" name="total_capacity"
+                               value="{{ shelter.total_capacity }}" required min="1" step="1" />
+                    </div>
+                    <div class="form-field form-field-half">
+                        <label for="available_spaces">Available spaces</label>
+                        <input type="number" id="available_spaces" name="available_spaces"
+                               value="{{ shelter.available_spaces }}" required min="0" step="1" />
+                    </div>
+                    <div class="form-field form-field-half">
+                        <label for="latitude">Latitude (optional)</label>
+                        <input type="number" id="latitude" name="latitude" step="any"
+                               min="-90" max="90" value="{{ shelter.latitude if shelter.latitude is not none }}" />
+                    </div>
+                    <div class="form-field form-field-half">
+                        <label for="longitude">Longitude (optional)</label>
+                        <input type="number" id="longitude" name="longitude" step="any"
+                               min="-180" max="180" value="{{ shelter.longitude if shelter.longitude is not none }}" />
+                    </div>
+                    <div class="form-field">
+                        <label for="facilities">Facilities (comma-separated)</label>
+                        <input type="text" id="facilities" name="facilities" maxlength="300"
+                               value="{{ shelter.facilities or '' }}" />
+                    </div>
+                    <div class="form-field">
+                        <label for="accessibility">Accessibility notes</label>
+                        <input type="text" id="accessibility" name="accessibility" maxlength="300"
+                               value="{{ shelter.accessibility or '' }}" />
+                    </div>
+                    <div class="form-field form-field-span">
+                        <label for="contact_public">Public contact</label>
+                        <input type="text" id="contact_public" name="contact_public" maxlength="200"
+                               value="{{ shelter.contact_public or '' }}" />
+                    </div>
+                    <div class="form-field form-field-span acc-grid">
+                        <label class="filter-check"><input type="checkbox" name="acc_wheelchair" value="1"
+                               {{ 'checked' if shelter.acc_wheelchair }} /> Wheelchair access</label>
+                        <label class="filter-check"><input type="checkbox" name="acc_toilet" value="1"
+                               {{ 'checked' if shelter.acc_toilet }} /> Accessible toilets</label>
+                        <label class="filter-check"><input type="checkbox" name="acc_medical" value="1"
+                               {{ 'checked' if shelter.acc_medical }} /> Medical assistance</label>
+                        <label class="filter-check"><input type="checkbox" name="acc_family" value="1"
+                               {{ 'checked' if shelter.acc_family }} /> Family-friendly</label>
+                        <label class="filter-check"><input type="checkbox" name="acc_water" value="1"
+                               {{ 'checked' if shelter.acc_water }} /> Drinking water</label>
+                        <label class="filter-check"><input type="checkbox" name="acc_assistance" value="1"
+                               {{ 'checked' if shelter.acc_assistance }} /> Special assistance</label>
+                    </div>
+                    <div class="form-field form-field-span">
+                        <label for="edit_reason">Reason for the change (audited)</label>
+                        <input type="text" id="edit_reason" name="reason" maxlength="300" />
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Save changes</button>
+                        <a class="btn btn-ghost" href="/dashboard">Cancel</a>
+                    </div>
+                </form>
+            </section>
+
+            <p class="dashboard-back"><a class="btn btn-ghost btn-small" href="/">Back to the BIFROST homepage</a></p>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container footer-inner">
+            <p>&copy; <span id="year">2026</span> BIFROST. All rights reserved.</p>
+            <p class="footer-tag">Demonstration project — fictional shelter data.</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

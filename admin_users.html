@@ -1,0 +1,141 @@
+{% extends "layout.html" %}
+{% block title %}BIFROST — User Accounts{% endblock %}
+{% block content %}
+<div class="container">
+    <p class="section-eyebrow">Administration</p>
+    <h1 class="dashboard-title">User accounts</h1>
+    <p class="section-text">
+        Create staff accounts with the least privilege they need, deactivate
+        accounts to revoke access instantly, and assign shelter managers to
+        the shelters they are responsible for. Passwords are stored only as
+        salted hashes.
+    </p>
+
+    <section class="panel">
+        <h2 class="panel-title">Create an account</h2>
+        <form class="shelter-form" method="post"
+              action="{{ url_for('admin_create_user') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <div class="form-field form-field-half">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" required minlength="3" maxlength="80" />
+            </div>
+            <div class="form-field form-field-half">
+                <label for="role">Role</label>
+                <select id="role" name="role" required>
+                    <option value="manager">Shelter manager</option>
+                    <option value="responder">Responder</option>
+                    <option value="admin">System administrator</option>
+                    <option value="auditor">Auditor</option>
+                </select>
+            </div>
+            <div class="form-field form-field-span">
+                <label for="password">Password (at least 8 characters)</label>
+                <input type="password" id="password" name="password" required minlength="8" autocomplete="new-password" />
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Create account</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="panel">
+        <h2 class="panel-title">Accounts</h2>
+        <div class="table-scroll">
+            <table class="shelter-table">
+                <thead>
+                    <tr><th>Username</th><th>Role</th><th>Status</th><th>Created</th><th>Action</th></tr>
+                </thead>
+                <tbody>
+                {% for user in users %}
+                <tr>
+                    <td class="cell-name">{{ user.username }}</td>
+                    <td class="cell-number">{{ user.role }}</td>
+                    <td class="cell-number">
+                        {% if user.active %}<span class="badge badge-open">ACTIVE</span>
+                        {% else %}<span class="badge badge-full">DEACTIVATED</span>{% endif %}
+                    </td>
+                    <td class="cell-address">{{ user.created_at }}</td>
+                    <td class="cell-actions">
+                        {% if user.role == 'manager' %}
+                            <!-- Managers gain shelter access through assignments below -->
+                            <span class="panel-note">assign below</span>
+                        {% endif %}
+                        <form class="inline-form" method="post"
+                              action="{{ url_for('admin_toggle_user', user_id=user.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                            {% if user.active %}
+                            <button type="submit" class="btn btn-danger btn-small">Deactivate</button>
+                            {% else %}
+                            <button type="submit" class="btn btn-outline btn-small">Reactivate</button>
+                            {% endif %}
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2 class="panel-title">Assign a shelter manager</h2>
+        <p class="panel-note">
+            Managers may only update shelters they are assigned to. Assignments
+            can be removed at any time.
+        </p>
+        <form class="shelter-form" method="post"
+              action="{{ url_for('admin_assign_manager') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <div class="form-field form-field-half">
+                <label for="user_id">Manager</label>
+                <select id="user_id" name="user_id" required>
+                    {% for user in users %}
+                        {% if user.role == 'manager' and user.active %}
+                        <option value="{{ user.id }}">{{ user.username }}</option>
+                        {% endif %}
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-field form-field-half">
+                <label for="shelter_id_assign">Shelter</label>
+                <select id="shelter_id_assign" name="shelter_id" required>
+                    {% for shelter in shelters %}
+                    <option value="{{ shelter.id }}">{{ shelter.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Assign</button>
+            </div>
+        </form>
+
+        {% if assignments %}
+        <div class="table-scroll">
+            <table class="shelter-table">
+                <thead><tr><th>Manager</th><th>Shelter</th><th>Remove</th></tr></thead>
+                <tbody>
+                {% for assignment in assignments %}
+                <tr>
+                    <td class="cell-name">{{ assignment.username }}</td>
+                    <td class="cell-address">{{ assignment.shelter_name }}</td>
+                    <td class="cell-actions">
+                        <form class="inline-form" method="post"
+                              action="{{ url_for('admin_unassign_manager') }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                            <input type="hidden" name="user_id" value="{{ assignment.user_id }}" />
+                            <input type="hidden" name="shelter_id" value="{{ assignment.shelter_id }}" />
+                            <button type="submit" class="btn btn-danger btn-small">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="panel-note">No manager assignments yet.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "layout.html" %}
+{% block title %}BIFROST — Announcements Administration{% endblock %}
+{% block content %}
+<div class="container">
+    <p class="section-eyebrow">Administration</p>
+    <h1 class="dashboard-title">Announcements (English + Hindi)</h1>
+    <p class="section-text">
+        Publish verified notices in both supported languages. Hindi wording
+        must be human-reviewed before operational use; the English text is
+        always shown as a fallback when a translation is missing.
+        Deactivating an announcement hides it without deleting it.
+    </p>
+
+    <section class="panel">
+        <h2 class="panel-title">Publish an announcement</h2>
+        <form class="shelter-form" method="post"
+              action="{{ url_for('admin_create_announcement') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <div class="form-field form-field-half">
+                <label for="title">Title (English)</label>
+                <input type="text" id="title" name="title" required minlength="3" maxlength="200" />
+            </div>
+            <div class="form-field form-field-half">
+                <label for="title_hi">Title (Hindi, optional)</label>
+                <input type="text" id="title_hi" name="title_hi" maxlength="200" />
+            </div>
+            <div class="form-field form-field-half">
+                <label for="body">Body (English)</label>
+                <textarea id="body" name="body" rows="5" required minlength="10" maxlength="4000"></textarea>
+            </div>
+            <div class="form-field form-field-half">
+                <label for="body_hi">Body (Hindi, optional)</label>
+                <textarea id="body_hi" name="body_hi" rows="5" maxlength="4000"></textarea>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Publish</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="panel">
+        <h2 class="panel-title">All announcements</h2>
+        {% if announcements %}
+        <div class="table-scroll">
+            <table class="shelter-table">
+                <thead><tr><th>Title</th><th>Hindi title</th><th>Status</th><th>Created</th><th>Action</th></tr></thead>
+                <tbody>
+                {% for announcement in announcements %}
+                <tr>
+                    <td class="cell-name">{{ announcement.title }}</td>
+                    <td class="cell-address">{{ announcement.title_hi or '—' }}</td>
+                    <td class="cell-number">
+                        {% if announcement.active %}
+                        <span class="badge badge-open">PUBLISHED</span>
+                        {% else %}
+                        <span class="badge badge-full">HIDDEN</span>
+                        {% endif %}
+                    </td>
+                    <td class="cell-address">{{ announcement.created_at }}</td>
+                    <td class="cell-actions">
+                        <form class="inline-form" method="post"
+                              action="{{ url_for('admin_toggle_announcement', announcement_id=announcement.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                            {% if announcement.active %}
+                            <input type="hidden" name="active" value="0" />
+                            <button type="submit" class="btn btn-danger btn-small">Deactivate</button>
+                            {% else %}
+                            <input type="hidden" name="active" value="1" />
+                            <button type="submit" class="btn btn-outline btn-small">Publish again</button>
+                            {% endif %}
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="panel-note">No announcements exist yet.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

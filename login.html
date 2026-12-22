@@ -1,0 +1,40 @@
+{% extends "layout.html" %}
+{% block title %}BIFROST — Staff Login{% endblock %}
+{% block content %}
+<div class="container narrow-form login-wrap">
+    <p class="section-eyebrow">Authorized personnel only</p>
+    <h1 class="dashboard-title">Staff login</h1>
+    <p class="section-text">
+        Shelter managers, responders, system administrators and auditors sign
+        in here. Public visitors do not need an account: use
+        <a class="text-link" href="{{ url_for('public_shelters') }}">Find a Shelter</a> instead.
+    </p>
+
+    <section class="panel">
+        <form class="shelter-form login-form" method="post"
+              action="{{ url_for('login') }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+            <input type="hidden" name="next" value="{{ request.args.get('next', '') }}" />
+
+            <div class="form-field form-field-span">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username"
+                       required autocomplete="username" maxlength="80" />
+            </div>
+            <div class="form-field form-field-span">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password"
+                       required autocomplete="current-password" />
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Sign in</button>
+            </div>
+        </form>
+    </section>
+
+    <p class="panel-note">
+        Accounts are created by a system administrator; there is no public
+        sign-up. Repeated failed attempts temporarily lock the username.
+    </p>
+</div>
+{% endblock %}

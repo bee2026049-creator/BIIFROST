@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<!--
+  BIFROST - Shelter Management Dashboard Template
+  ===============================================
+  This page shows:
+    1. Four summary tiles (registered shelters, total capacity,
+       available spaces, full shelters).
+    2. An "Add a shelter" form.
+    3. A table of all shelters with Edit and Delete (with confirmation)
+       actions.
+
+  The styling comes from static/css/style.css. The numbers and the
+  shelter list are placed into this page by app.py (variables such as
+  total_shelters and shelters).
+-->
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>BIFROST — Shelter Dashboard</title>
+    <meta name="description" content="BIFROST shelter management demonstration dashboard." />
+
+    <!-- Same stylesheet as the landing page, so the theme matches exactly -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+
+<body>
+    <!-- ===== NAVIGATION BAR (same look as the landing page) ===== -->
+    <header class="navbar">
+        <nav class="nav-inner" aria-label="Dashboard navigation">
+            <a class="brand" href="/">
+                <span class="brand-dot"></span>
+                BIFROST
+            </a>
+            <ul class="nav-links">
+                <li><a href="/">Home</a></li>
+                <li><a href="/dashboard">Dashboard</a></li>
+            </ul>
+            <a class="btn btn-outline btn-small" href="/">Back to site</a>
+        </nav>
+    </header>
+
+    <main class="dashboard-main">
+        <div class="container">
+
+            <!-- ===== PAGE HEADING ===== -->
+            <p class="section-eyebrow">Shelter management module</p>
+            <h1 class="dashboard-title">Shelter Management Dashboard</h1>
+            <p class="section-text">
+                Demonstration interface using clearly-fictional sample shelters.
+                This is a learning project, not an operational emergency
+                dispatch system. A shelter whose available spaces reach zero
+                is automatically listed as FULL.
+            </p>
+
+            <!-- ===== FLASH MESSAGES (success notes / error warnings) ===== -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    <div class="flash-stack">
+                        {% for category, message in messages %}
+                            <p class="flash flash-{{ category }}">{{ message }}</p>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+            {% endwith %}
+
+            <!-- ===== 1. SUMMARY TILES ===== -->
+            <section class="stats-grid" aria-label="Shelter summary statistics">
+                <div class="stat-card stat-cyan">
+                    <p class="stat-value">{{ total_shelters }}</p>
+                    <p class="stat-label">Registered shelters</p>
+                </div>
+                <div class="stat-card stat-blue">
+                    <p class="stat-value">{{ total_capacity }}</p>
+                    <p class="stat-label">Total capacity</p>
+                </div>
+                <div class="stat-card stat-green">
+                    <p class="stat-value">{{ total_available }}</p>
+                    <p class="stat-label">Available spaces</p>
+                </div>
+                <div class="stat-card stat-red">
+                    <p class="stat-value">{{ full_shelters }}</p>
+                    <p class="stat-label">Full shelters</p>
+                </div>
+            </section>
+
+            <!-- ===== 2. ADD SHELTER FORM ===== -->
+            <section class="panel" aria-label="Add a new shelter">
+                <h2 class="panel-title">Add a shelter</h2>
+                <p class="panel-note">
+                    All fields are required. Available spaces must be a whole
+                    number between 0 and the total capacity.
+                </p>
+                <!-- The form posts its data to the /dashboard/add route -->
+                <form class="shelter-form" action="{{ url_for('add_shelter_route') }}" method="post">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                    <div class="form-field">
+                        <label for="name">Shelter name</label>
+                        <input type="text" id="name" name="name"
+                               placeholder="e.g. Demo Shelter 5 - Westgate Hall (fictional)"
+                               required maxlength="200" />
+                    </div>
+                    <div class="form-field">
+                        <label for="address">Address</label>
+                        <input type="text" id="address" name="address"
+                               placeholder="e.g. 5 Sample Street, Demo City"
+                               required maxlength="300" />
+                    </div>
+                    <div class="form-field form-field-half">
+                        <label for="total_capacity">Total capacity</label>
+                        <input type="number" id="total_capacity" name="total_capacity"
+                               placeholder="e.g. 150" required min="1" step="1" />
+                    </div>
+                    <div class="form-field form-field-half">
+                        <label for="available_spaces">Available spaces</label>
+                        <input type="number" id="available_spaces" name="available_spaces"
+                               placeholder="e.g. 120" required min="0" step="1" />
+                    </div>
+                    <div class="form-field form-field-half">
+                        <label for="latitude">Latitude (optional)</label>
+                        <input type="number" id="latitude" name="latitude" step="any" min="-90" max="90" />
+                    </div>
+                    <div class="form-field form-field-half">
+                        <label for="longitude">Longitude (optional)</label>
+                        <input type="number" id="longitude" name="longitude" step="any" min="-180" max="180" />
+                    </div>
+                    <div class="form-field">
+                        <label for="facilities">Facilities (comma-separated)</label>
+                        <input type="text" id="facilities" name="facilities"
+                               placeholder="Water, Food, Medical Aid" maxlength="300" />
+                    </div>
+                    <div class="form-field">
+                        <label for="accessibility">Accessibility notes</label>
+                        <input type="text" id="accessibility" name="accessibility"
+                               placeholder="Wheelchair accessible" maxlength="300" />
+                    </div>
+                    <div class="form-field">
+                        <label for="contact_public">Public contact (optional)</label>
+                        <input type="text" id="contact_public" name="contact_public"
+                               placeholder="Public info line only" maxlength="200" />
+                    </div>
+                    <div class="form-field form-field-span acc-grid">
+                        <label class="filter-check"><input type="checkbox" name="acc_wheelchair" value="1" /> Wheelchair access</label>
+                        <label class="filter-check"><input type="checkbox" name="acc_toilet" value="1" /> Accessible toilets</label>
+                        <label class="filter-check"><input type="checkbox" name="acc_medical" value="1" /> Medical assistance</label>
+                        <label class="filter-check"><input type="checkbox" name="acc_family" value="1" /> Family-friendly</label>
+                        <label class="filter-check"><input type="checkbox" name="acc_water" value="1" /> Drinking water</label>
+                        <label class="filter-check"><input type="checkbox" name="acc_assistance" value="1" /> Special assistance</label>
+                    </div>
+                    <div class="form-field form-field-span">
+                        <label for="add_reason">Reason for adding (audited)</label>
+                        <input type="text" id="add_reason" name="reason" maxlength="300" />
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Add shelter</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- ===== 3. SHELTER TABLE ===== -->
+            <section class="panel" aria-label="Registered shelters list">
+                <h2 class="panel-title">Registered shelters</h2>
+
+                {% if shelters %}
+                <div class="table-scroll">
+                    <table class="shelter-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Shelter</th>
+                                <th scope="col">Address</th>
+                                <th scope="col">Capacity</th>
+                                <th scope="col">Available</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for shelter in shelters %}
+                            <tr>
+                                <td class="cell-name">{{ shelter.name }}</td>
+                                <td class="cell-address">{{ shelter.address }}</td>
+                                <td class="cell-number">{{ shelter.total_capacity }}</td>
+                                <td class="cell-number">{{ shelter.available_spaces }}</td>
+                                <td class="cell-number">
+                                    {% if shelter.status == 'active' %}
+                                    <span class="badge badge-open">ACTIVE</span>
+                                    {% else %}
+                                    <span class="badge badge-full">INACTIVE</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <!-- FULL is derived: zero available spaces -->
+                                    {% if shelter.available_spaces == 0 %}
+                                        <span class="badge badge-full">FULL</span>
+                                    {% else %}
+                                        <span class="badge badge-open">OPEN</span>
+                                    {% endif %}
+                                </td>
+                                <td class="cell-actions">
+                                    <a class="btn btn-outline btn-small"
+                                       href="{{ url_for('edit_shelter_route', shelter_id=shelter.id) }}">Edit</a>
+                                    <a class="btn btn-danger btn-small"
+                                       href="{{ url_for('delete_shelter_route', shelter_id=shelter.id) }}">Delete</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="panel-note">No shelters are registered yet. Add the first one above.</p>
+                {% endif %}
+            </section>
+
+            <!-- Clear link back to the preserved landing page -->
+            <p class="dashboard-back"><a class="btn btn-ghost btn-small" href="/">Back to the BIFROST homepage</a></p>
+        </div>
+    </main>
+
+    <!-- ===== FOOTER (same as the landing page) ===== -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <p>&copy; <span id="year">2026</span> BIFROST. All rights reserved.</p>
+            <p class="footer-tag">Demonstration project — fictional shelter data.</p>
+        </div>
+    </footer>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+{% extends "layout.html" %}
+{% block title %}BIFROST — Responder Portal{% endblock %}
+{% block content %}
+<div class="container">
+    <p class="section-eyebrow">Response coordination</p>
+    <h1 class="dashboard-title">Responder portal</h1>
+    <p class="section-text">
+        Work shortage reports through their full workflow: review, verify,
+        assign to a manager or responder, start, resolve with a recorded
+        outcome, or escalate verified critical reports. Reports never change
+        official inventory figures directly; a manager updates stock after
+        verification. Every action is audited.
+    </p>
+
+    {% if overdue_reports %}
+    <section class="panel panel-warning">
+        <h2 class="panel-title">Urgent reports past the response target</h2>
+        <p class="panel-note">
+            Critical reports unresolved after {{ response_target_hours }} hours.
+            Follow up or escalate; these are also flagged in your notifications.
+        </p>
+        <div class="table-scroll">
+            <table class="shelter-table">
+                <thead><tr><th>ID</th><th>Shelter</th><th>Status</th><th>Submitted</th></tr></thead>
+                <tbody>
+                {% for report in overdue_reports %}
+                <tr>
+                    <td class="cell-number">{{ report.id }}</td>
+                    <td class="cell-name">{{ report.shelter_name }}</td>
+                    <td class="cell-number">{{ report.status }}</td>
+                    <td class="cell-address">{{ report.created_at }}Z</td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+    {% endif %}
+
+    <section class="panel">
+        <h2 class="panel-title">Shortage reports</h2>
+        {% if reports %}
+            {% for report in reports %}
+            <article class="report-card">
+                <div class="shelter-list-head">
+                    <h3 class="panel-title">#{{ report.id }} — {{ report.shelter_name }}
+                        {% if report.severity == 'critical' %}
+                            <span class="badge badge-full">CRITICAL</span>
+                        {% elif report.severity == 'medium' %}
+                            <span class="badge badge-limited">MEDIUM</span>
+                        {% else %}
+                            <span class="badge badge-open">LOW</span>
+                        {% endif %}
+                        {% if report.escalated %}
+                            <span class="badge badge-full">ESCALATED</span>
+                        {% endif %}
+                    </h3>
+                    <span class="badge badge-{{ 'open' if report.status in ('resolved', 'verified') else 'limited' }}">{{ report.status|upper }}</span>
+                </div>
+                <p class="panel-note">{{ report.description }}</p>
+                <p class="panel-note">
+                    Category: {{ category_labels.get(report.category, {}).get('label', report.category or '—') }}
+                    · reporter: {{ report.reporter_name or 'anonymous' }}
+                    {% if report.reporter_contact %} · contact: {{ report.reporter_contact }}{% endif %}
+                    · submitted {{ report.created_at }}Z
+                    {% if report.verified_at %} · verified {{ report.verified_at }}Z{% endif %}
+                    {% if report.assigned_at %} · assigned {{ report.assigned_at }}Z{% endif %}
+                    {% if report.outcome %} · outcome: {{ report.outcome }}{% endif %}
+                    {% if report.photo_filename %}
+                      · <a class="text-link" href="{{ url_for('uploaded_file', filename=report.photo_filename) }}">view evidence photo</a>
+                    {% endif %}
+                </p>
+
+                <form class="filter-row report-actions" method="post"
+                      action="{{ url_for('responder_report_action', report_id=report.id) }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                    <button type="submit" name="action" value="review" class="btn btn-outline btn-small">Under review</button>
+                    <button type="submit" name="action" value="verify" class="btn btn-outline btn-small">Verify</button>
+                    <button type="submit" name="action" value="reject" class="btn btn-danger btn-small">Reject</button>
+
+                    <select name="assigned_to" aria-label="Assign to"
+                            class="filter-select filter-select-sm">
+                        {% for manager in managers %}
+                        <option value="{{ manager.id }}">{{ manager.username }} (manager)</option>
+                        {% endfor %}
+                        {% for responder in responders %}
+                        <option value="{{ responder.id }}">{{ responder.username }} (responder)</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" name="action" value="assign" class="btn btn-outline btn-small">Assign</button>
+                    <button type="submit" name="action" value="start" class="btn btn-outline btn-small">Start</button>
+
+                    <input class="filter-search filter-search-sm" type="text" name="outcome" maxlength="400"
+                           placeholder="Outcome notes (required to resolve)…" aria-label="Outcome notes" />
+                    <button type="submit" name="action" value="resolve" class="btn btn-outline btn-small">Resolve</button>
+
+                    <button type="submit" name="action" value="escalate" class="btn btn-danger btn-small">Escalate</button>
+                </form>
+            </article>
+            {% endfor %}
+        {% else %}
+        <p class="panel-note">No shortage reports have been submitted yet.</p>
+        {% endif %}
+    </section>
+
+    <section class="panel">
+        <h2 class="panel-title">Resource requests</h2>
+        {% if resource_requests %}
+        <div class="table-scroll">
+            <table class="shelter-table">
+                <thead>
+                    <tr><th>Shelter</th><th>Item</th><th>Qty</th><th>Requested by</th><th>Status</th><th>Actions</th></tr>
+                </thead>
+                <tbody>
+                {% for req in resource_requests %}
+                <tr>
+                    <td class="cell-name">{{ req.shelter_name }}</td>
+                    <td class="cell-address">{{ req.item }}</td>
+                    <td class="cell-number">{{ req.quantity }}</td>
+                    <td class="cell-address">{{ req.username }}</td>
+                    <td class="cell-number">{{ req.status }}</td>
+                    <td class="cell-actions">
+                        {% if req.status != 'fulfilled' %}
+                        <form class="inline-form" method="post"
+                              action="{{ url_for('responder_request_status', request_id=req.id) }}">
+                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+                            {% if req.status == 'submitted' %}
+                            <input type="hidden" name="status" value="approved" />
+                            <button type="submit" class="btn btn-outline btn-small">Approve</button>
+                            {% else %}
+                            <input type="hidden" name="status" value="fulfilled" />
+                            <button type="submit" class="btn btn-outline btn-small">Mark fulfilled</button>
+                            {% endif %}
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="panel-note">No resource requests have been submitted yet.</p>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
