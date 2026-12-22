@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<!--
+  BIFROST - Landing Page Template
+  =================================
+  This file defines the STRUCTURE (the skeleton) of the home page:
+  which sections exist and in what order. The LOOK (colors, spacing,
+  fonts) lives in static/css/style.css, and small BEHAVIORS (smooth
+  scrolling, fade-in animations) live in static/js/script.js.
+
+  Every interactive element now points at a REAL, existing Flask route:
+  the public shelter directory, map, shortage report form, emergency
+  information, announcements and the staff login page. No placeholder
+  destinations remain.
+
+  Sections in order:
+    1. Navigation bar (top menu, with mobile toggle)
+    2. Hero section (big title + two working call-to-action buttons)
+    3. About section (short explanation of the platform)
+    4. Features section (three feature cards, each fully clickable)
+    5. "Get started" section (links to the live public features)
+    6. Footer (bottom bar with quick links)
+-->
+<html lang="en">
+<head>
+    <!-- Character encoding and viewport settings for phones/tablets -->
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- The text shown in the browser tab -->
+    <title>BIFROST — Intelligent Evacuation &amp; Shelter Management</title>
+
+    <!-- A short description used by search engines -->
+    <meta name="description" content="BIFROST is an intelligent disaster evacuation and shelter management platform." />
+
+    <!-- Link to the stylesheet Flask serves from the static folder -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+
+    <!--
+      NOTE FOR BEGINNERS:
+      Flask replaces the special curly-brace placeholders you see below
+      (the ones wrapping "url_for") with the correct URL, such as
+      /shelters or /static/css/style.css, before sending this page to
+      the browser. That is safer than writing the path by hand.
+    -->
+</head>
+
+<body>
+    <!-- Keyboard users can jump straight past the navigation -->
+    <a class="skip-link" href="#main-content">Skip to content</a>
+
+    <!-- ===== 1. NAVIGATION BAR ===== -->
+    <header class="navbar">
+        <nav class="nav-inner nav-wrap" aria-label="Main navigation">
+            <!-- Logo / brand name. The colored dot is styled in CSS. -->
+            <a class="brand" href="{{ url_for('home') }}">
+                <span class="brand-dot"></span>
+                BIFROST
+            </a>
+
+            <!-- Real application destinations (public pages only) -->
+            <ul class="nav-links" id="home-nav-links">
+                <li><a href="{{ url_for('home') }}" class="active" aria-current="page">Home</a></li>
+                <li><a href="{{ url_for('public_shelters') }}">Find a Shelter</a></li>
+                <li><a href="{{ url_for('public_map') }}">Map</a></li>
+                <li><a href="{{ url_for('public_announcements') }}">Announcements</a></li>
+                <li><a href="{{ url_for('public_report_shortage') }}">Report a Shortage</a></li>
+                <li><a href="{{ url_for('public_emergency_info') }}">Emergency Info</a></li>
+                <li><a href="#about">About</a></li>
+            </ul>
+
+            <!-- Small highlighted button in the top-right corner -->
+            <a class="btn btn-outline btn-small" href="{{ url_for('login') }}">Staff Login</a>
+
+            <!-- Mobile only: opens and closes the navigation list -->
+            <button class="nav-toggle" type="button" aria-expanded="false"
+                    aria-controls="home-nav-links">
+                <span class="visually-hidden">Toggle navigation menu</span>
+                <span class="nav-toggle-bar" aria-hidden="true"></span>
+                <span class="nav-toggle-bar" aria-hidden="true"></span>
+                <span class="nav-toggle-bar" aria-hidden="true"></span>
+            </button>
+        </nav>
+    </header>
+
+    <main id="main-content">
+        <!-- ===== 2. HERO SECTION ===== -->
+        <section class="hero" id="hero">
+            <div class="hero-content">
+                <p class="hero-eyebrow">Evacuation intelligence platform</p>
+                <h1 class="hero-title">
+                    Safer routes.<br />
+                    Smarter <span class="accent-cyan">shelter</span>
+                    <span class="accent-green">decisions</span>.
+                </h1>
+                <p class="hero-subtitle">
+                    BIFROST helps communities prepare for disasters by bringing
+                    shelter discovery, evacuation routing, and capacity awareness
+                    together in one clear, easy-to-use platform.
+                </p>
+
+                <!-- The main call-to-action buttons: real destinations -->
+                <div class="hero-actions">
+                    <a class="btn btn-primary" href="{{ url_for('public_shelters') }}">Find a Shelter</a>
+                    <a class="btn btn-ghost" href="{{ url_for('public_map') }}">Explore Map</a>
+                </div>
+
+                <!-- Small reassurance line under the buttons -->
+                <p class="hero-note">
+                    Built for communities, coordinators, and first responders.
+                </p>
+            </div>
+        </section>
+
+        <!-- ===== 3. ABOUT SECTION (short platform explanation) ===== -->
+        <section class="about" id="about">
+            <div class="container">
+                <p class="section-eyebrow">About the platform</p>
+                <h2 class="section-title">One platform for evacuation and shelter management</h2>
+                <p class="section-text">
+                    When a disaster strikes, every second counts. BIFROST is being
+                    built to give people clear answers to the three questions that
+                    matter most: <strong>Where is the nearest safe shelter?</strong>
+                    <strong>Which route should I take to get there?</strong> and
+                    <strong>Does that shelter still have space?</strong>
+                    The public pages of this demonstration cover shelter search,
+                    an interactive map, verified announcements and shortage
+                    reporting; staff portals handle shelter, inventory and
+                    report coordination.
+                </p>
+            </div>
+        </section>
+
+        <!-- ===== 4. FEATURES SECTION (three clickable cards) ===== -->
+        <section class="features" id="features">
+            <div class="container">
+                <p class="section-eyebrow">Core capabilities</p>
+                <h2 class="section-title">What BIFROST offers</h2>
+
+                <div class="card-grid">
+                    <!-- Card 1: Shelter Discovery -> public directory -->
+                    <a class="card card-link" href="{{ url_for('public_shelters') }}">
+                        <div class="card-icon" aria-hidden="true">&#127963;</div>
+                        <h3 class="card-title">Shelter Discovery</h3>
+                        <p class="card-text">
+                            Find safe shelters near you with clear locations and
+                            key details, so you always know where to go before
+                            and during an emergency.
+                        </p>
+                        <span class="card-cta">Open the shelter directory &rarr;</span>
+                    </a>
+
+                    <!-- Card 2: Evacuation Routes -> interactive map -->
+                    <a class="card card-link" href="{{ url_for('public_map') }}">
+                        <div class="card-icon" aria-hidden="true">&#128506;</div>
+                        <h3 class="card-title">Evacuation Routes</h3>
+                        <p class="card-text">
+                            Follow step-by-step evacuation guidance designed to
+                            move people to safety quickly and avoid blocked or
+                            congested paths.
+                        </p>
+                        <span class="card-cta">Open the interactive map &rarr;</span>
+                    </a>
+
+                    <!-- Card 3: Shelter Capacity -> directory filtered to available -->
+                    <a class="card card-link" href="{{ url_for('public_shelters') }}?availability=available">
+                        <div class="card-icon" aria-hidden="true">&#128101;</div>
+                        <h3 class="card-title">Shelter Capacity</h3>
+                        <p class="card-text">
+                            See how much space each shelter has available, so
+                            coordinators can direct people to shelters that can
+                            actually accommodate them.
+                        </p>
+                        <span class="card-cta">See shelters with space &rarr;</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===== 5. GET STARTED SECTION (links to live features) ===== -->
+        <section class="get-started" id="get-started">
+            <div class="container narrow">
+                <h2 class="section-title">Get started with BIFROST</h2>
+                <p class="section-text">
+                    The public features below are live in this demonstration:
+                    search shelters, check the map, read verified announcements,
+                    report a shortage you observed, or review the emergency
+                    guidance. Staff members sign in through the Staff Login link
+                    at the top of the page.
+                </p>
+                <div class="hero-actions">
+                    <a class="btn btn-primary" href="{{ url_for('public_report_shortage') }}">Report a Shortage</a>
+                    <a class="btn btn-ghost" href="{{ url_for('public_emergency_info') }}">Emergency Information</a>
+                    <a class="btn btn-ghost" href="{{ url_for('public_announcements') }}">Announcements</a>
+                    <a class="btn btn-outline" href="{{ url_for('login') }}">Staff Login</a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===== 6. FOOTER ===== -->
+    <footer class="footer">
+        <div class="container footer-inner">
+            <p>&copy; <span id="year">2026</span> BIFROST. All rights reserved.</p>
+            <nav class="footer-links" aria-label="Footer navigation">
+                <a href="{{ url_for('public_shelters') }}">Find a Shelter</a>
+                <a href="{{ url_for('public_map') }}">Map</a>
+                <a href="{{ url_for('public_announcements') }}">Announcements</a>
+                <a href="{{ url_for('public_report_shortage') }}">Report a Shortage</a>
+                <a href="{{ url_for('public_emergency_info') }}">Emergency Info</a>
+                <a href="#about">About</a>
+            </nav>
+            <p class="footer-tag">Evacuate smarter. Shelter safer.</p>
+        </div>
+    </footer>
+
+    <!-- Link to the JavaScript behaviors (Flask serves it from static/) -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
